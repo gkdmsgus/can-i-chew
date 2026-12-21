@@ -1,0 +1,824 @@
+[
+ {
+  "id": "snake-plant",
+  "name": "산세베리아",
+  "sci": "Sansevieria trifasciata",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Sansevieria trifasciata",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/snake-plant",
+  "sign": "메스꺼움, 토함, 설사",
+  "shape": "sword",
+  "alt": [
+   "산세비에리아",
+   "스네이크 플랜트",
+   "시어머니 혀"
+  ],
+  "note": ""
+ },
+ {
+  "id": "stuckyi",
+  "name": "스투키",
+  "sci": "Sansevieria stuckyi",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Sansevieria trifasciata",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/snake-plant",
+  "sign": "메스꺼움, 토함, 설사",
+  "shape": "rod",
+  "alt": [
+   "스투기"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pothos",
+  "name": "스킨답서스",
+  "sci": "Epipremnum aureum",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Epipremnum aureum",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/golden-pothos",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "vine",
+  "alt": [
+   "포토스",
+   "페토스",
+   "골든포토스"
+  ],
+  "note": ""
+ },
+ {
+  "id": "zz",
+  "name": "금전수",
+  "sci": "Zamioculcas zamiifolia",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Zamioculcas spp.",
+  "ref": "https://www.aspca.org/news/these-houseplants-can-cause-trouble-your-pets",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "zz",
+  "alt": [
+   "돈나무 (금전수)",
+   "ZZ플랜트"
+  ],
+  "note": "꽃집에서 돈나무라고도 부릅니다. 파키라도 돈나무라고 불리는데, 파키라는 독성 없음으로 올라 있습니다."
+ },
+ {
+  "id": "rubber",
+  "name": "인도고무나무",
+  "sci": "Ficus elastica",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Ficus sp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/weeping-fig",
+  "sign": "배탈, 피부 자극",
+  "shape": "tree",
+  "alt": [
+   "멜라니 (고무나무)",
+   "멜라니고무나무",
+   "멜라닌 고무나무",
+   "수채화고무나무"
+  ],
+  "note": ""
+ },
+ {
+  "id": "bengal",
+  "name": "뱅갈고무나무",
+  "sci": "Ficus benghalensis",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Ficus sp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/weeping-fig",
+  "sign": "배탈, 피부 자극",
+  "shape": "tree",
+  "alt": [
+   "뱅골고무나무",
+   "벵갈고무나무"
+  ],
+  "note": ""
+ },
+ {
+  "id": "benjamin",
+  "name": "벤자민고무나무",
+  "sci": "Ficus benjamina",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Ficus benjamina",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/fig",
+  "sign": "배탈, 피부 자극",
+  "shape": "tree",
+  "alt": [
+   "벤자민"
+  ],
+  "note": ""
+ },
+ {
+  "id": "fiddle",
+  "name": "떡갈고무나무",
+  "sci": "Ficus lyrata",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Ficus sp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/weeping-fig",
+  "sign": "배탈, 피부 자극",
+  "shape": "tree",
+  "alt": [
+   "떡갈나무"
+  ],
+  "note": ""
+ },
+ {
+  "id": "ficus",
+  "name": "고무나무",
+  "sci": "Ficus",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Ficus sp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/weeping-fig",
+  "sign": "배탈, 피부 자극",
+  "shape": "tree",
+  "alt": [
+   "고무나무류"
+  ],
+  "note": ""
+ },
+ {
+  "id": "monstera",
+  "name": "몬스테라",
+  "sci": "Monstera deliciosa",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Monstera deliciosa",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/swiss-cheese-plant",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "split",
+  "alt": [
+   "몬스테라 델리시오사"
+  ],
+  "note": ""
+ },
+ {
+  "id": "peace-lily",
+  "name": "스파티필름",
+  "sci": "Spathiphyllum",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Spathiphyllum",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/peace-lily",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "spathe",
+  "alt": [
+   "스파티필룸"
+  ],
+  "note": ""
+ },
+ {
+  "id": "anthurium",
+  "name": "안시리움",
+  "sci": "Anthurium",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Anthurium scherzeranum",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/flamingo-flower",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "spathe",
+  "alt": [
+   "안스리움",
+   "안수리움"
+  ],
+  "note": ""
+ },
+ {
+  "id": "alocasia",
+  "name": "알로카시아",
+  "sci": "Alocasia",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Alocasia spp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/alocasia",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "split",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "aglaonema",
+  "name": "아글라오네마",
+  "sci": "Aglaonema",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Aglaonema modestum",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chinese-evergreen",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "tree",
+  "alt": [
+   "스노우 사파이어 (아글라오네마 품종)"
+  ],
+  "note": ""
+ },
+ {
+  "id": "dracaena",
+  "name": "드라세나",
+  "sci": "Dracaena",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Dracaena spp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dracaena",
+  "sign": "토함, 침 흘림, 기운 없음",
+  "shape": "spiky",
+  "alt": [
+   "드라세나 드라코"
+  ],
+  "note": ""
+ },
+ {
+  "id": "marginata",
+  "name": "마지나타",
+  "sci": "Dracaena marginata",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Dracaena marginata",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/madagascar-dragon-tree",
+  "sign": "토함, 침 흘림, 기운 없음",
+  "shape": "spiky",
+  "alt": [
+   "Dracaena marginata",
+   "드라세나 마지나타",
+   "드라세나 마지나타 레인보우",
+   "붉은가장자리드라세나"
+  ],
+  "note": ""
+ },
+ {
+  "id": "corn-plant",
+  "name": "행운목",
+  "sci": "Dracaena fragrans",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Dracaena fragrans",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/corn-plant",
+  "sign": "토함, 침 흘림, 기운 없음",
+  "shape": "spiky",
+  "alt": [
+   "드라세나 맛상게아나"
+  ],
+  "note": ""
+ },
+ {
+  "id": "strelitzia",
+  "name": "극락조화",
+  "sci": "Strelitzia reginae",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Strelitzia reginae",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/bird-paradise-flower",
+  "sign": "가벼운 메스꺼움, 토함, 졸림. 열매와 씨가 주된 원인",
+  "shape": "banana",
+  "alt": [
+   "극락조",
+   "스트렐리치아",
+   "극락조 (Strelitzia)"
+  ],
+  "note": ""
+ },
+ {
+  "id": "ivy",
+  "name": "아이비",
+  "sci": "Hedera helix",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Hedera helix",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/english-ivy",
+  "sign": "토함, 배 아픔, 침 흘림, 설사",
+  "shape": "vine",
+  "alt": [
+   "잉글리시 아이비"
+  ],
+  "note": ""
+ },
+ {
+  "id": "clivia",
+  "name": "군자란",
+  "sci": "Clivia",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Clivia spp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/clivia-lily",
+  "sign": "토함, 침 흘림, 설사. 많이 먹으면 경련. 뿌리 쪽이 가장 독함",
+  "shape": "sword",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "schefflera",
+  "name": "셰플레라",
+  "sci": "Schefflera",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Schefflera",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/schefflera",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "tree",
+  "alt": [
+   "홍콩야자",
+   "쉐플레라",
+   "쉐플렐라"
+  ],
+  "note": ""
+ },
+ {
+  "id": "zamia",
+  "name": "멕시코소철",
+  "sci": "Zamia furfuracea",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Zamia furfuracea",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/cardboard-cycad",
+  "sign": "토함, 간 손상. 목숨이 위험할 수 있음",
+  "shape": "palm",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "holly",
+  "name": "호랑가시나무",
+  "sci": "Ilex cornuta",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Ilex opaca",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/holly",
+  "sign": "토함, 설사, 기운 없음",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "aloe",
+  "name": "알로에",
+  "sci": "Aloe vera",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Aloe vera",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/aloe",
+  "sign": "토함, 설사, 기운 없음",
+  "shape": "sword",
+  "alt": [
+   "알로에 베라",
+   "알로에 베라 식물"
+  ],
+  "note": ""
+ },
+ {
+  "id": "lucky-bamboo",
+  "name": "개운죽",
+  "sci": "Dracaena sanderiana",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Dracaena spp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dracaena",
+  "sign": "토함, 침 흘림, 기운 없음",
+  "shape": "rod",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "syngonium",
+  "name": "싱고늄",
+  "sci": "Syngonium podophyllum",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Syngonium podophyllum",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/arrow-head-vine",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "split",
+  "alt": [
+   "싱고니움"
+  ],
+  "note": ""
+ },
+ {
+  "id": "philodendron",
+  "name": "필로덴드론",
+  "sci": "Philodendron",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Philodendron spp",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/philodendron-pertusum",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "split",
+  "alt": [
+   "필로덴드론 브라질",
+   "필로덴드론 셀로움",
+   "셀렘"
+  ],
+  "note": ""
+ },
+ {
+  "id": "dieffenbachia",
+  "name": "디펜바키아",
+  "sci": "Dieffenbachia",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Dieffenbachia",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dieffenbachia",
+  "sign": "입안이 따갑고 부음, 침 흘림, 토함",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "jade",
+  "name": "염좌",
+  "sci": "Crassula",
+  "verdict": "toxic",
+  "match": "genus",
+  "refSci": "Crassula argentea",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/jade-plant",
+  "sign": "토함, 기운 없음",
+  "shape": "tree",
+  "alt": [
+   "제이드 플랜트",
+   "옥식물"
+  ],
+  "note": ""
+ },
+ {
+  "id": "areca",
+  "name": "아레카야자",
+  "sci": "Dypsis lutescens",
+  "verdict": "safe",
+  "match": "species",
+  "refSci": "Dypsis lutescens",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/areca-palm",
+  "sign": "",
+  "shape": "palm",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "pachira",
+  "name": "파키라",
+  "sci": "Pachira aquatica",
+  "verdict": "safe",
+  "match": "species",
+  "refSci": "Pachira aquatica",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/money-tree",
+  "sign": "",
+  "shape": "braid",
+  "alt": [
+   "돈나무 (파키라)",
+   "행복나무 (파키라)",
+   "파키라 외목대"
+  ],
+  "note": "꽃집에서 돈나무라고도 부릅니다. 금전수도 돈나무라고 불리는데, 금전수는 해롭습니다. 살 때 잎 모양을 확인하세요."
+ },
+ {
+  "id": "parlor",
+  "name": "테이블야자",
+  "sci": "Chamaedorea elegans",
+  "verdict": "safe",
+  "match": "species",
+  "refSci": "Chamaedorea elegans",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/good-luck-palm",
+  "sign": "",
+  "shape": "tall",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "phalaenopsis",
+  "name": "호접란",
+  "sci": "Phalaenopsis",
+  "verdict": "safe",
+  "match": "genus",
+  "refSci": "Phalaenopsis sp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/phalaenopsis-orchid",
+  "sign": "",
+  "shape": "orchid",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "rhapis",
+  "name": "관음죽",
+  "sci": "Rhapis excelsa",
+  "verdict": "safe",
+  "match": "genus",
+  "refSci": "Rhapis flabelliformus",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lady-palm",
+  "sign": "",
+  "shape": "fan",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "hoya",
+  "name": "호야",
+  "sci": "Hoya carnosa",
+  "verdict": "safe",
+  "match": "species",
+  "refSci": "Hoya carnosa",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/honey-plant",
+  "sign": "",
+  "shape": "vine",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "kentia",
+  "name": "켄차야자",
+  "sci": "Howea forsteriana",
+  "verdict": "safe",
+  "match": "species",
+  "refSci": "Howea forsteriana",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/kentia-palm",
+  "sign": "",
+  "shape": "tall",
+  "alt": [
+   "켄챠야자",
+   "켄티아야자",
+   "겐차야자"
+  ],
+  "note": ""
+ },
+ {
+  "id": "staghorn",
+  "name": "박쥐란",
+  "sci": "Platycerium bifurcatum",
+  "verdict": "safe",
+  "match": "species",
+  "refSci": "Platycerium bifurcatum",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/common-staghorn-fern",
+  "sign": "",
+  "shape": "fern",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "spider",
+  "name": "접란",
+  "sci": "Chlorophytum comosum",
+  "verdict": "safe",
+  "match": "species",
+  "refSci": "Chlorophytum comosum",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/spider-plant",
+  "sign": "",
+  "shape": "fern",
+  "alt": [
+   "스파이더 플랜트",
+   "클로로피텀",
+   "나비란"
+  ],
+  "note": ""
+ },
+ {
+  "id": "boston",
+  "name": "보스턴고사리",
+  "sci": "Nephrolepis",
+  "verdict": "safe",
+  "match": "genus",
+  "refSci": "Nephrolepis exalta bostoniensis",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/boston-fern",
+  "sign": "",
+  "shape": "fern",
+  "alt": [
+   "보스턴 고사리"
+  ],
+  "note": ""
+ },
+ {
+  "id": "bamboo-palm",
+  "name": "대나무야자",
+  "sci": "Chamaedorea",
+  "verdict": "safe",
+  "match": "genus",
+  "refSci": "Chamaedorea elegans",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/bamboo-palm",
+  "sign": "",
+  "shape": "palm",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "peperomia",
+  "name": "페페로미아",
+  "sci": "Peperomia",
+  "verdict": "safe",
+  "match": "genus",
+  "refSci": "Peperomia griseoargentea",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/ivy-peperomia",
+  "sign": "",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "calathea",
+  "name": "칼라데아",
+  "sci": "Calathea",
+  "verdict": "safe",
+  "match": "genus",
+  "refSci": "Calathea spp.",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/calathea",
+  "sign": "",
+  "shape": "tree",
+  "alt": [
+   "칼라데아 오르비폴리아"
+  ],
+  "note": ""
+ },
+ {
+  "id": "cactus",
+  "name": "선인장",
+  "sci": "Cactaceae",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "rod",
+  "alt": [],
+  "note": "종류가 많아 이름만으로는 알 수 없습니다. 독이 없어도 가시에 다칠 수 있습니다."
+ },
+ {
+  "id": "orchid",
+  "name": "서양란",
+  "sci": "Orchidaceae",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "orchid",
+  "alt": [
+   "하얀 서양란",
+   "동양란"
+  ],
+  "note": "호접란은 독성 없음으로 올라 있지만 다른 난은 종류를 알아야 합니다."
+ },
+ {
+  "id": "pilea",
+  "name": "필레아페페",
+  "sci": "Pilea peperomioides",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [
+   "필레아 페페로미오이데스"
+  ],
+  "note": ""
+ },
+ {
+  "id": "manryang",
+  "name": "만냥금",
+  "sci": "Ardisia",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "ravenala",
+  "name": "여인초",
+  "sci": "Ravenala madagascariensis",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "banana",
+  "alt": [
+   "여인초 (혹은 자이언트 극락조)",
+   "극락조화(여인초)"
+  ],
+  "note": "꽃집에서 극락조화와 이름이 섞여 쓰입니다. 극락조화는 해롭다고 나옵니다."
+ },
+ {
+  "id": "olive",
+  "name": "올리브 나무",
+  "sci": "Olea europaea",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [
+   "올리브나무",
+   "올리브"
+  ],
+  "note": ""
+ },
+ {
+  "id": "ardisia",
+  "name": "산호수",
+  "sci": "Ardisia pusilla",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "crenata",
+  "name": "백량금",
+  "sci": "Ardisia crenata",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "nokbosu",
+  "name": "녹보수",
+  "sci": "Radermachera sinica",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "happy",
+  "name": "해피트리",
+  "sci": "Heteropanax fragrans",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "yuju",
+  "name": "유주나무",
+  "sci": "Citrus",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "tree",
+  "alt": [],
+  "note": "귤 종류입니다. ASPCA는 귤 종류 여럿을 해롭다고 적습니다."
+ },
+ {
+  "id": "goldcrest",
+  "name": "율마",
+  "sci": "Cupressus macrocarpa",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "fern",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "osmunda",
+  "name": "고비",
+  "sci": "Osmunda japonica",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "fern",
+  "alt": [],
+  "note": ""
+ },
+ {
+  "id": "selaginella",
+  "name": "부처손",
+  "sci": "Selaginella tamariscina",
+  "verdict": "unknown",
+  "match": "",
+  "refSci": "",
+  "ref": "",
+  "sign": "",
+  "shape": "fern",
+  "alt": [],
+  "note": ""
+ }
+]

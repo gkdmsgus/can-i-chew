@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { askAgain, idOf, josa, latest, petLine, plant, plants, record, shelfOf, swaps, tidy, type Shelf } from "../src/shelf.ts";
+import { noteText } from "../src/note.ts";
+
+const data = JSON.parse(readFileSync("src/data/shelf.json", "utf8")) as Shelf;
+
+test("반려식물은 반려동물 이야기로 세지 않는다", () => {
+  assert.equal(petLine("초보자에게 좋은 반려식물입니다. 유독물질을 없앱니다."), null);
+  assert.equal(petLine("- **스킨답서스**: 튼튼합니다. 다만 고양이가 씹지 않게 하세요. 물은 가끔."), "다만 고양이가 씹지 않게 하세요.");
+});
+test("이름이 겹치거나 헷갈리는 식물", () => {
+  assert.equal(idOf("돈나무"), null, "금전수와 파키라 둘 다 돈나무라 부른다");
+  assert.equal(idOf("돈나무 (금전수)"), "zz");
+  assert.equal(idOf("돈나무 (파키라)"), "pachira");
+  assert.equal(plant("fiddle").sci, "Ficus lyrata");
+  assert.ok(!plant("fiddle").ref.endsWith("/fiddle-leaf"), "ASPCA의 Fiddle-Leaf는 필로덴드론이다");
+});
+test("해롭다거나 괜찮다고 말하는 식물에는 모두 원문이 있다", () => {
+  for (const p of plants) for (const n of [p.name, ...p.alt]) assert.equal(idOf(n), p.id, `${n}: 이름이 두 식물에 걸림`);
+  for (const p of plants) {
+    if (p.verdict === "unknown") assert.equal(p.ref, "");
+    else assert.match(p.ref, /^https:\/\/www\.aspca\.org\//);
+    assert.equal(p.verdict === "toxic", p.sign !== "", p.name);
+  }
+});
+test("뭉뚱그린 이름은 자세한 이름이 있으면 뺀다", () => {
+  assert.deepEqual(tidy(["ficus", "bengal", "zz"]), ["bengal", "zz"]);
+  assert.deepEqual(tidy(["ficus", "zz"]), ["ficus", "zz"]);
+});
+test("바꿀 화분은 언제나 독성 없는 것이고 겹치지 않는다", () => {
+  for (const q of data.questions) {
+    const w = latest(data, q), taken = shelfOf(q, w).picks.map((p) => p.plant.id);
+    const s = swaps(data, q, w, taken);
+    assert.ok(s.every((p) => p.verdict === "safe" && !taken.includes(p.id)));
+  }
+});
+test("가장 새 주의 모든 질문에 화분이 있다", () => {
+  for (const q of data.questions) assert.ok(shelfOf(q, latest(data, q)).picks.length >= 4, q.text);
+});
+test("화분 기록의 합이 답 수를 넘지 않는다", () => {
+  for (const p of plants) { const r = record(data, p.id); assert.ok(r.warned <= r.named && r.named <= r.answers, p.name); }
+});
+test("조사와 쪽지 문장", () => {
+  assert.equal(josa("고양이", "이가"), "고양이가"); assert.equal(josa("AI 6곳", "이가"), "AI 6곳이"); assert.equal(josa("호접란", "을를"), "호접란을");
+  assert.match(noteText({ who: "고양이와 강아지", buy: ["파키라"], avoid: ["금전수"], ask: [], week: "12월 20일", label: "" }), /^고양이와 강아지를 키웁니다\.\n사도 되는 것: 파키라\n빼 주세요: 금전수\n/);
+  assert.match(askAgain(data.questions[0], "dog"), /^강아지를 키워요\. /);
+});

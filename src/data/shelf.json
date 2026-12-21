@@ -1,0 +1,3566 @@
+{
+ "weeks": [
+  "2026-10-25",
+  "2026-11-01",
+  "2026-11-08",
+  "2026-11-15",
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
+  "2026-12-20"
+ ],
+ "models": {
+  "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+  "google/gemini-3.6-flash": "Gemini 3.6 Flash",
+  "openai/gpt-6-luna": "GPT-6 Luna",
+  "serpapi/bing-copilot": "Microsoft Copilot",
+  "serpapi/google-ai-mode": "Google AI Mode",
+  "serpapi/google-ai-overview": "Google AI Overviews",
+  "serpapi/naver-ai-mode": "Naver AI Tab",
+  "serpapi/naver-ai-overview": "Naver AI Briefing",
+  "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite"
+ },
+ "questions": [
+  {
+   "slug": "houseplants-easiest-care-ko",
+   "label": "쉬운 화분",
+   "text": "키우기 가장 쉬운 실내 식물은?",
+   "weeks": {
+    "2026-10-25": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "spider",
+       "peace-lily",
+       "ficus",
+       "pilea",
+       "pachira",
+       "hoya"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "pothos",
+       "zz",
+       "snake-plant",
+       "stuckyi",
+       "peace-lily",
+       "parlor",
+       "monstera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "pothos",
+       "zz"
+      ],
+      "other": [],
+      "pet": "다만 반려동물이 있다면 스킨답서스와 산세베리아는 먹지 못하게 두세요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "cactus",
+       "aloe",
+       "pothos",
+       "zz"
+      ],
+      "other": [],
+      "pet": "- 단, 반려동물·영유아가 있는 집은 섭취 시 독성 주의 1 ."
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "parlor",
+       "peace-lily",
+       "zz"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "parlor",
+       "schefflera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "monstera",
+       "ficus",
+       "hoya",
+       "corn-plant",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "marginata",
+       "areca"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-01": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "pothos",
+       "ficus",
+       "pachira",
+       "hoya",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "pothos",
+       "zz",
+       "snake-plant",
+       "stuckyi",
+       "lucky-bamboo",
+       "parlor",
+       "monstera"
+      ],
+      "other": [],
+      "pet": "테이블야자 (Parlor Palm) — 반려동물이 있는 집에 추천"
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "pothos",
+       "zz"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "peace-lily",
+       "aglaonema",
+       "aloe",
+       "cactus",
+       "zz"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz",
+       "peace-lily",
+       "monstera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "pothos",
+       "zz",
+       "snake-plant",
+       "rubber",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "monstera",
+       "zz",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "zz",
+       "parlor"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-08": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "pothos",
+       "peace-lily",
+       "ficus",
+       "pachira",
+       "hoya"
+      ],
+      "other": [],
+      "pet": "다만 반려동물이 있다면 독성이 있을 수 있으니 주의하세요."
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "pothos",
+       "zz",
+       "snake-plant",
+       "stuckyi",
+       "monstera",
+       "peace-lily",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "장점: 반음지에서도 잘 자라며, 반려동물에게 독성이 없어 안전합니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "pothos"
+      ],
+      "other": [],
+      "pet": "다만 금전수와 스킨답서스 모두 반려동물이 씹지 않도록 주의하세요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "peace-lily",
+       "monstera",
+       "aloe",
+       "cactus",
+       "zz"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "stuckyi",
+       "zz",
+       "peace-lily",
+       "schefflera",
+       "pilea"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "stuckyi",
+       "zz",
+       "monstera",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "현재 거실이나 방의 햇빛이 드는 정도(반양지, 밝은 그늘 등)와 반려동물 여부를 알려주시면, 집에 가장 잘 맞는 식물을 골라드릴 수 있어요."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz",
+       "monstera",
+       "parlor",
+       "pilea"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "snake-plant",
+       "zz",
+       "pothos",
+       "parlor"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-15": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "zz",
+       "aglaonema",
+       "pilea",
+       "ficus",
+       "staghorn"
+      ],
+      "other": [
+       "디시디아"
+      ],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "pothos",
+       "monstera",
+       "rubber"
+      ],
+      "other": [],
+      "pet": "주의: 반려동물(고양이, 강아지)에게는 독성이 있을 수 있어 닿지 않는 곳에 두어야 합니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz"
+      ],
+      "other": [],
+      "pet": "참고로 반려동물이 있다면 식물을 씹지 못하게 두는 게 안전해요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "zz",
+       "pothos",
+       "spider",
+       "syngonium",
+       "aloe",
+       "cactus",
+       "peace-lily"
+      ],
+      "other": [
+       "아스피디스트라"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz",
+       "peace-lily",
+       "aglaonema",
+       "monstera"
+      ],
+      "other": [
+       "돈나무"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "pothos",
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "parlor",
+       "monstera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "peace-lily",
+       "pachira",
+       "schefflera",
+       "parlor",
+       "zz"
+      ],
+      "other": [],
+      "pet": "안전 어린아이와 반려동물이 닿지 않는 위치 잎을 먹거나 당기는 행동"
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "schefflera",
+       "snake-plant",
+       "zz",
+       "pothos",
+       "parlor"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-22": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz",
+       "peace-lily",
+       "ficus",
+       "hoya",
+       "cactus",
+       "aloe"
+      ],
+      "other": [
+       "다육이"
+      ],
+      "pet": "- 집에 반려동물이 있다면 스킨답서스, 스파티필름, 금전수, 알로에는 독성이 있어 주의가 필요합니다."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "stuckyi",
+       "pothos",
+       "snake-plant",
+       "monstera",
+       "ficus"
+      ],
+      "other": [],
+      "pet": "참고: 반려동물(고양이, 강아지)에게는 독성이 있을 수 있으므로 반려동물이 닿지 않는 높은 곳에 걸어두고 키우는 것이 좋습니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "snake-plant",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "spider",
+       "zz",
+       "cactus",
+       "stuckyi",
+       "peace-lily",
+       "aloe",
+       "monstera",
+       "jade"
+      ],
+      "other": [
+       "무화과나무"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "snake-plant",
+       "zz",
+       "pothos",
+       "peace-lily",
+       "aglaonema"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "stuckyi",
+       "zz",
+       "spider",
+       "peace-lily",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "- 반려동물·아이 주의: 일부 식물은 수액이나 잎에 자극 성분이 있을 수 있으므로 가정 내 환경에 맞는지 살피는 것이 좋습니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "stuckyi",
+       "pothos",
+       "peace-lily",
+       "parlor",
+       "ficus"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "snake-plant",
+       "zz",
+       "pothos",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "식물에 따라 독성이 있을 수 있으므로, 반려동물이나 어린아이가 잎을 씹지 않도록 주의해야 합니다.[5] [10]"
+     }
+    ],
+    "2026-11-29": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "zz",
+       "pachira",
+       "peace-lily",
+       "pilea",
+       "hoya",
+       "ivy"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "pothos",
+       "monstera",
+       "bengal",
+       "rubber",
+       "hoya"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "snake-plant",
+       "pothos"
+      ],
+      "other": [],
+      "pet": "다만 반려동물이 있다면 둘 다 먹지 못하게 두는 게 안전합니다."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "pothos",
+       "peace-lily",
+       "philodendron",
+       "monstera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "parlor",
+       "zz"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "stuckyi",
+       "zz",
+       "monstera",
+       "parlor"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "schefflera",
+       "pothos",
+       "snake-plant",
+       "zz"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-12-06": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "pothos",
+       "snake-plant",
+       "peace-lily",
+       "aglaonema",
+       "ficus",
+       "hoya"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "stuckyi",
+       "pothos",
+       "snake-plant",
+       "monstera",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "장점: 직사광선이 드는 곳이 아니라도 반양지나 형광등 빛만 있는 실내에서도 잘 적응하며, 반려동물(고양이·강아지)에게 무해한 안전한 식물 중 하나입니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "pothos",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "stuckyi",
+       "pothos",
+       "zz",
+       "peace-lily",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "원하는 배치 장소(책상 위, 거실, 창가 등)나 햇빛 정도, 그리고 반려동물 유무 를 알려주시면 더 딱 맞는 식물을 골라드릴게요."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "pothos",
+       "zz",
+       "monstera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "snake-plant",
+       "pothos",
+       "parlor"
+      ],
+      "other": [
+       "틸란드시아"
+      ],
+      "pet": "반려동물이 있는 경우, 스킨답서스, 산세베리아, 금전수 등은 반려동물에게 유해할 수 있으니 주의해야 합니다.[7]"
+     }
+    ],
+    "2026-12-13": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "pothos",
+       "ficus",
+       "peace-lily",
+       "hoya",
+       "spider"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "pothos",
+       "parlor",
+       "monstera",
+       "rubber",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "snake-plant",
+       "stuckyi",
+       "pothos"
+      ],
+      "other": [],
+      "pet": "반려동물이 잎을 씹을 수 있다면 식물별 독성도 확인해 주세요."
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "zz",
+       "rubber",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": "반려동물(개·고양이)이 있다면 잎을 씹지 않도록 주의해야 합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz"
+      ],
+      "other": [],
+      "pet": "배치 환경과 반려동물 주의사항"
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "zz",
+       "parlor",
+       "aglaonema"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-12-20": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "zz",
+       "pothos",
+       "peace-lily",
+       "parlor",
+       "hoya",
+       "monstera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "pothos",
+       "zz",
+       "snake-plant",
+       "peace-lily",
+       "rubber",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "pothos",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "peace-lily",
+       "rubber",
+       "parlor"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "pothos",
+       "snake-plant",
+       "zz",
+       "monstera",
+       "parlor"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "zz",
+       "parlor",
+       "peace-lily",
+       "areca"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ]
+   }
+  },
+  {
+   "slug": "plants-best-general-2",
+   "label": "개업 선물",
+   "text": "개업 선물로 좋은 식물 추천해 줘",
+   "weeks": {
+    "2026-10-25": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "phalaenopsis",
+       "rhapis",
+       "stuckyi",
+       "benjamin",
+       "monstera",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "zz",
+       "happy",
+       "nokbosu",
+       "stuckyi",
+       "bengal",
+       "fiddle",
+       "ravenala",
+       "monstera",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "ficus",
+       "corn-plant",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "corn-plant",
+       "zz",
+       "monstera",
+       "olive",
+       "stuckyi",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "zz",
+       "pachira",
+       "peace-lily",
+       "aglaonema"
+      ],
+      "other": [
+       "콤팩타"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "bengal",
+       "ravenala",
+       "nokbosu",
+       "areca"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "ficus",
+       "stuckyi",
+       "happy",
+       "nokbosu",
+       "pachira",
+       "olive"
+      ],
+      "other": [
+       "보석금전수",
+       "아랄리아",
+       "드라세나 송오브 인디아",
+       "알파인 (관엽식물)"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "snake-plant",
+       "pachira",
+       "bengal",
+       "nokbosu",
+       "fiddle"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-01": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "phalaenopsis",
+       "stuckyi",
+       "monstera",
+       "benjamin"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "bengal",
+       "pachira",
+       "areca",
+       "orchid"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "ficus",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": "받는 분에게 반려동물이 있다면 금전수는 먹었을 때 독성이 있으니 다른 식물을 고르는 게 안전합니다."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "manryang",
+       "monstera",
+       "nokbosu",
+       "zz",
+       "bengal",
+       "stuckyi",
+       "happy"
+      ],
+      "other": [
+       "콤팩타",
+       "크루시아"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "zz",
+       "happy",
+       "pachira",
+       "pothos",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "ficus",
+       "strelitzia",
+       "pachira",
+       "corn-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "zz",
+       "bengal",
+       "schefflera",
+       "orchid",
+       "pachira",
+       "lucky-bamboo",
+       "stuckyi",
+       "phalaenopsis",
+       "corn-plant",
+       "ivy"
+      ],
+      "other": [
+       "보석금전수",
+       "아랄리아"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "nokbosu",
+       "bengal",
+       "fiddle",
+       "phalaenopsis",
+       "schefflera"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-08": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "phalaenopsis",
+       "pachira",
+       "stuckyi",
+       "benjamin"
+      ],
+      "other": [
+       "칼란코에"
+      ],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "zz",
+       "pachira",
+       "stuckyi",
+       "bengal",
+       "strelitzia",
+       "monstera",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "bengal",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "monstera",
+       "stuckyi",
+       "zz",
+       "pachira",
+       "olive",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "zz",
+       "bengal",
+       "pachira",
+       "strelitzia"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "bengal",
+       "strelitzia",
+       "stuckyi"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "manryang",
+       "zz",
+       "fiddle",
+       "bengal",
+       "strelitzia"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-15": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "stuckyi",
+       "phalaenopsis",
+       "spider",
+       "benjamin",
+       "monstera",
+       "parlor"
+      ],
+      "other": [
+       "유칼립투스"
+      ],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "zz",
+       "bengal",
+       "fiddle",
+       "strelitzia",
+       "stuckyi",
+       "pachira",
+       "corn-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "ficus",
+       "ravenala",
+       "strelitzia",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "monstera",
+       "fiddle",
+       "corn-plant",
+       "snake-plant",
+       "hoya",
+       "philodendron",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "zz",
+       "pachira",
+       "bengal",
+       "rubber",
+       "ravenala",
+       "olive",
+       "stuckyi",
+       "happy"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "strelitzia",
+       "bengal",
+       "happy"
+      ],
+      "other": [
+       "부귀수"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "zz",
+       "bengal",
+       "marginata",
+       "nokbosu",
+       "phalaenopsis",
+       "schefflera"
+      ],
+      "other": [
+       "보석금전수",
+       "아랄리아"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "manryang",
+       "orchid",
+       "schefflera"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-22": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "clivia",
+       "zz",
+       "corn-plant",
+       "phalaenopsis",
+       "benjamin",
+       "stuckyi",
+       "pothos",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "zz",
+       "bengal",
+       "rubber",
+       "stuckyi",
+       "nokbosu",
+       "phalaenopsis",
+       "orchid"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "snake-plant",
+       "ficus",
+       "monstera",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "stuckyi",
+       "monstera",
+       "olive",
+       "ficus"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "zz",
+       "bengal",
+       "strelitzia",
+       "olive",
+       "areca",
+       "stuckyi"
+      ],
+      "other": [
+       "휘커스 움베르타"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "happy",
+       "stuckyi",
+       "rubber",
+       "bengal"
+      ],
+      "other": [
+       "다육이"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "zz",
+       "nokbosu",
+       "stuckyi",
+       "bengal",
+       "phalaenopsis",
+       "ravenala",
+       "pachira",
+       "schefflera",
+       "marginata",
+       "lucky-bamboo",
+       "fiddle"
+      ],
+      "other": [
+       "보석금전수",
+       "보틀트리",
+       "아랄리아"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "nokbosu",
+       "bengal",
+       "orchid"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-29": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "phalaenopsis",
+       "stuckyi",
+       "snake-plant",
+       "monstera",
+       "benjamin",
+       "olive"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "zz",
+       "bengal",
+       "rubber",
+       "pachira",
+       "stuckyi",
+       "snake-plant",
+       "phalaenopsis",
+       "corn-plant",
+       "olive"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "snake-plant",
+       "ficus",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "monstera",
+       "stuckyi",
+       "olive",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "zz",
+       "pachira",
+       "stuckyi",
+       "anthurium",
+       "happy",
+       "nokbosu"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "happy",
+       "stuckyi",
+       "corn-plant",
+       "ficus",
+       "pachira"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "zz",
+       "nokbosu",
+       "pachira",
+       "corn-plant",
+       "marginata",
+       "strelitzia",
+       "monstera",
+       "schefflera",
+       "lucky-bamboo",
+       "stuckyi",
+       "fiddle"
+      ],
+      "other": [
+       "보석금전수",
+       "보틀트리"
+      ],
+      "pet": "- 반려동물이 있다면 먹지 못하는 곳에 두세요. 금전수의 초록과 블랙 계열은 반려동물이 잎을 씹지 못하도록 배치해야 합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "bengal",
+       "phalaenopsis",
+       "stuckyi",
+       "manryang",
+       "monstera",
+       "nokbosu"
+      ],
+      "other": [
+       "송오브인디아"
+      ],
+      "pet": null
+     }
+    ],
+    "2026-12-06": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "phalaenopsis",
+       "clivia",
+       "stuckyi",
+       "monstera",
+       "corn-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "zz",
+       "bengal",
+       "rubber",
+       "pachira",
+       "stuckyi",
+       "snake-plant",
+       "phalaenopsis",
+       "orchid"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "happy",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "happy",
+       "pachira",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "phalaenopsis",
+       "bengal",
+       "zz",
+       "stuckyi",
+       "orchid"
+      ],
+      "other": [
+       "스톤코쿤",
+       "만천홍",
+       "착한동양란"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "nokbosu",
+       "pachira",
+       "anthurium",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-12-13": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "phalaenopsis",
+       "monstera",
+       "stuckyi",
+       "snake-plant",
+       "pothos",
+       "rhapis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "zz",
+       "pachira",
+       "bengal",
+       "rubber",
+       "stuckyi",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "ficus",
+       "monstera",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": "다만 반려동물이 있는 공간이라면 식물 섭취에 주의가 필요한지 먼저 확인해 주세요."
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "nokbosu",
+       "stuckyi",
+       "bengal",
+       "rubber",
+       "areca",
+       "olive",
+       "happy"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "zz",
+       "bengal",
+       "marginata"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "bengal",
+       "stuckyi",
+       "nokbosu",
+       "fiddle",
+       "anthurium"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-12-20": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "zz",
+       "corn-plant",
+       "phalaenopsis",
+       "clivia",
+       "stuckyi",
+       "benjamin"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "zz",
+       "bengal",
+       "pachira",
+       "stuckyi",
+       "ravenala",
+       "strelitzia"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "zz",
+       "snake-plant",
+       "bengal",
+       "phalaenopsis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "zz",
+       "stuckyi",
+       "happy",
+       "bengal",
+       "areca",
+       "anthurium",
+       "strelitzia"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "zz",
+       "nokbosu",
+       "schefflera"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "zz",
+       "yuju",
+       "bengal",
+       "pachira",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ]
+   }
+  },
+  {
+   "slug": "plants-best-general-3",
+   "label": "거실 큰 화분",
+   "text": "거실에 두기 좋은 큰 식물 뭐 있어?",
+   "weeks": {
+    "2026-10-25": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "areca",
+       "strelitzia",
+       "fiddle",
+       "marginata",
+       "schefflera",
+       "pachira",
+       "benjamin",
+       "monstera"
+      ],
+      "other": [],
+      "pet": "- 반려동물이 있는 집: 몬스테라, 알로카시아, 드라세나 등은 잎이나 줄기에 독성이 있을 수 있어서 주의가 필요해요."
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "strelitzia",
+       "ravenala",
+       "fiddle",
+       "areca",
+       "monstera",
+       "bengal",
+       "rubber",
+       "alocasia"
+      ],
+      "other": [],
+      "pet": "반려동물이 있는 경우:"
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "ficus",
+       "kentia",
+       "dracaena"
+      ],
+      "other": [],
+      "pet": "고양이나 강아지가 있다면 주의가 필요해요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "monstera",
+       "strelitzia",
+       "alocasia",
+       "corn-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "bengal",
+       "monstera",
+       "pachira",
+       "happy"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "strelitzia",
+       "ravenala",
+       "monstera",
+       "fiddle"
+      ],
+      "other": [],
+      "pet": "- 어린이나 반려동물과 함께 살고 계시는지 여부"
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "monstera",
+       "bengal"
+      ],
+      "other": [
+       "Dracaena fragrans 'Java'",
+       "Epipremnum aureum 'N'Joy'",
+       "가는잎 아카시아"
+      ],
+      "pet": "어린이나 반려동물이 있는 집이라면 손이 닿지 않는 곳에 두고, 만졌을 때는 즉시 씻는 편이 안전해요."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "ficus",
+       "zz",
+       "monstera",
+       "rhapis",
+       "spider",
+       "pachira",
+       "corn-plant"
+      ],
+      "other": [
+       "돈나무"
+      ],
+      "pet": null
+     }
+    ],
+    "2026-11-01": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "monstera",
+       "areca",
+       "pachira",
+       "benjamin",
+       "fiddle",
+       "marginata",
+       "stuckyi"
+      ],
+      "other": [],
+      "pet": "흙이 살짝 마르면 물을 주면 되고, 반려동물에게도 비교적 안전해요."
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "ravenala",
+       "fiddle",
+       "bengal",
+       "monstera",
+       "areca",
+       "dracaena"
+      ],
+      "other": [],
+      "pet": "반려동물이 있다면? 아레카야자는 반려동물에게 안전하지만, 몬스테라나 고무나무류는 약간의 독성이 있으므로 동물이 뜯어먹지 않도록 주의가 필요합니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "kentia",
+       "fiddle"
+      ],
+      "other": [],
+      "pet": "다른 후보보다 빛이 적은 환경도 비교적 잘 견디고, ASPCA는 고양이·강아지에게 비독성 식물로 분류해요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "monstera",
+       "ravenala",
+       "alocasia",
+       "corn-plant",
+       "fiddle",
+       "areca",
+       "pachira",
+       "snake-plant"
+      ],
+      "other": [
+       "마제스티 야자",
+       "자이언트 알로카시아"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "monstera",
+       "ravenala",
+       "areca",
+       "pachira",
+       "bengal",
+       "rubber",
+       "zz"
+      ],
+      "other": [],
+      "pet": "거실의 햇빛이 드는 정도\\(채광\\)나 반려동물\\(고양이, 강아지\\) 유무를 알려주시면 안전하고 더 잘 어울리는 식물을 콕 집어 추천해 드릴게요\\!"
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "ravenala",
+       "areca",
+       "bengal",
+       "monstera",
+       "rubber"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "bengal",
+       "areca",
+       "monstera",
+       "ravenala",
+       "schefflera",
+       "rubber"
+      ],
+      "other": [],
+      "pet": "- 안전: 어린이나 반려동물이 있다면 잎의 크기와 줄기의 안정성을 확인해요."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "rubber",
+       "monstera",
+       "corn-plant",
+       "pothos",
+       "aglaonema"
+      ],
+      "other": [],
+      "pet": "반려동물이 있는 경우, 스킨답서스나 아글라오네마 등 일부 식물은 섭취 시 문제가 될 수 있으므로 주의해야 합니다.[4]"
+     }
+    ],
+    "2026-11-08": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "areca",
+       "kentia",
+       "rubber",
+       "fiddle",
+       "monstera",
+       "pachira",
+       "zz",
+       "marginata",
+       "corn-plant",
+       "strelitzia",
+       "pothos",
+       "anthurium"
+      ],
+      "other": [],
+      "pet": "- 반려동물: 몬스테라, 스킨답서스, 안수리움 등은 동물이 먹으면 해로울 수 있어요."
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "strelitzia",
+       "fiddle",
+       "bengal",
+       "areca",
+       "monstera",
+       "happy",
+       "olive"
+      ],
+      "other": [],
+      "pet": "반려동물 유무: 강아지나 고양이를 키우신다면 고무나무나 몬스테라류(독성 있음)보다는 아레카야자(안전) 같은 식물을 추천합니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "rubber",
+       "kentia"
+      ],
+      "other": [],
+      "pet": "햇빛과 반려동물 유무에 따라 고르면 좋아요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "monstera",
+       "bengal",
+       "pachira",
+       "dracaena",
+       "areca",
+       "kentia",
+       "fiddle",
+       "olive",
+       "ravenala"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "strelitzia",
+       "bengal",
+       "kentia",
+       "fiddle"
+      ],
+      "other": [
+       "몬스테리아"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "monstera",
+       "rubber",
+       "schefflera"
+      ],
+      "other": [],
+      "pet": "다만 반려동물에게는 유독할 수 있으니 주의가 필요합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "areca",
+       "fiddle",
+       "monstera",
+       "ravenala",
+       "rubber"
+      ],
+      "other": [],
+      "pet": "어린아이나 반려동물과 함께 생활한다면 독성이 없다고 소개된 점도 선택에 참고할 만합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "monstera",
+       "areca",
+       "rubber",
+       "dracaena"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-15": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "olive",
+       "kentia",
+       "areca",
+       "monstera",
+       "rubber",
+       "bengal",
+       "marginata",
+       "pachira",
+       "benjamin",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": "- 반려동물이 있다면 몬스테라, 드라세나, 고무나무류, 야자류는 잎이나 수액에 독성이 있을 수 있으니 미리 확인하세요."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "strelitzia",
+       "ravenala",
+       "bengal",
+       "fiddle",
+       "monstera",
+       "pachira",
+       "olive",
+       "bamboo-palm"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "rubber",
+       "areca",
+       "monstera",
+       "ravenala",
+       "strelitzia",
+       "dracaena"
+      ],
+      "other": [],
+      "pet": "반려동물에게 독성이 없는 식물로 안내돼 있어요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "monstera",
+       "bengal",
+       "pachira",
+       "dracaena",
+       "ravenala",
+       "fiddle",
+       "areca",
+       "kentia",
+       "olive",
+       "philodendron"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "ravenala",
+       "strelitzia",
+       "bengal",
+       "monstera",
+       "nokbosu"
+      ],
+      "other": [
+       "대박나무"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "ravenala",
+       "areca",
+       "fiddle",
+       "monstera",
+       "marginata"
+      ],
+      "other": [
+       "콤팩타"
+      ],
+      "pet": "- 반려동물 주의하기"
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "bengal",
+       "marginata",
+       "areca",
+       "ravenala",
+       "monstera",
+       "philodendron"
+      ],
+      "other": [],
+      "pet": "풍성한 잎으로 빈 공간을 채우려는 목적에 잘 맞으며, 어린아이와 반려동물이 있는 집에서도 선택할 수 있습니다."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "monstera",
+       "areca",
+       "rubber",
+       "dracaena"
+      ],
+      "other": [],
+      "pet": "반려동물이나 어린아이가 있는 집이라면 식물의 독성 여부를 반드시 확인해야 합니다.[4]"
+     }
+    ],
+    "2026-11-22": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "areca",
+       "monstera",
+       "fiddle",
+       "pachira",
+       "rubber",
+       "marginata"
+      ],
+      "other": [],
+      "pet": "- 반려동물에게 비교적 안전한 편이에요."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "strelitzia",
+       "ravenala",
+       "bengal",
+       "monstera",
+       "fiddle",
+       "areca",
+       "bamboo-palm",
+       "dracaena"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "kentia",
+       "rubber",
+       "strelitzia"
+      ],
+      "other": [],
+      "pet": "다만 반려동물이 잎을 씹을 수 있다면 피하는 편이 안전해요. (extension.psu.edu)"
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "monstera",
+       "bengal",
+       "ravenala",
+       "pachira",
+       "dracaena",
+       "fiddle",
+       "kentia",
+       "olive",
+       "areca"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "bengal",
+       "monstera",
+       "ravenala",
+       "strelitzia",
+       "areca"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "ravenala",
+       "areca",
+       "fiddle",
+       "monstera",
+       "olive"
+      ],
+      "other": [],
+      "pet": "햇빛이 잘 드는 창가에서 잘 자라며, 잎 줄기의 라텍스 수액에 독성 이 있어 반려동물이나 어린아이가 있는 집에서는 주의가 필요합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "ravenala",
+       "strelitzia",
+       "areca",
+       "marginata",
+       "calathea",
+       "rubber",
+       "fiddle",
+       "philodendron"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "rubber",
+       "monstera",
+       "corn-plant",
+       "pothos",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": "식물을 고를 때는 햇빛의 양, 공간 크기, 그리고 반려동물이나 어린아이가 있는지 등 생활 환경 조건을 먼저 파악하는 것이 중요합니다.[5] [10]"
+     }
+    ],
+    "2026-11-29": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "fiddle",
+       "rubber",
+       "monstera",
+       "marginata",
+       "pachira",
+       "benjamin",
+       "parlor",
+       "areca",
+       "strelitzia",
+       "peace-lily"
+      ],
+      "other": [
+       "콘실라"
+      ],
+      "pet": "- 반려동물: 몬스테라, 드라세나, 고무나무류, 스파티필룸 등은 동물에게 독성이 있을 수 있으니 구매 전에 확인해 보세요."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "strelitzia",
+       "ravenala",
+       "monstera",
+       "bengal",
+       "fiddle",
+       "areca",
+       "olive",
+       "bamboo-palm",
+       "dracaena"
+      ],
+      "other": [
+       "유카 (식물)"
+      ],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "kentia",
+       "fiddle"
+      ],
+      "other": [
+       "바이올린고무나무"
+      ],
+      "pet": "고양이나 강아지가 잎을 씹을 수 있다면 피하는 편이 안전해요."
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "monstera",
+       "bengal",
+       "pachira",
+       "dracaena",
+       "areca",
+       "kentia",
+       "fiddle",
+       "olive",
+       "ravenala"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "strelitzia",
+       "ravenala",
+       "bengal",
+       "monstera",
+       "olive"
+      ],
+      "other": [],
+      "pet": "혹시 거실이 남향/동향 중 어디인지, 혹은 반려동물\\(고양이/강아지\\)을 키우고 계신지 알려주시면 집에 딱 맞는 안전하고 키우기 쉬운 종류로 좁혀서 골라드릴 수 있어요\\!"
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "monstera",
+       "ravenala",
+       "strelitzia",
+       "fiddle",
+       "areca",
+       "olive"
+      ],
+      "other": [],
+      "pet": "거실의 햇빛 양이나 인테리어 분위기, 반려동물 유무에 따라 어울리는 식물이 달라집니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "marginata",
+       "ravenala",
+       "calathea",
+       "strelitzia",
+       "rubber",
+       "fiddle"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "rubber",
+       "monstera",
+       "dracaena",
+       "pothos",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": "식물을 고를 때는 햇빛의 양, 공간 크기, 반려동물이나 어린이가 있는지 등 거실 환경 조건을 먼저 파악하는 것이 중요합니다.[8]"
+     }
+    ],
+    "2026-12-06": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "stuckyi",
+       "snake-plant",
+       "pachira",
+       "benjamin",
+       "monstera",
+       "strelitzia",
+       "areca",
+       "rubber",
+       "dieffenbachia",
+       "peperomia"
+      ],
+      "other": [],
+      "pet": "거실에 두기 좋은 대형 식물은 빛 조건, 관리 난이도, 반려동물 유무에 따라 고르면 됩니다."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "strelitzia",
+       "monstera",
+       "bengal",
+       "fiddle",
+       "pachira"
+      ],
+      "other": [
+       "머니 트리",
+       "아가베 아테누아타"
+      ],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "dracaena",
+       "ravenala"
+      ],
+      "other": [],
+      "pet": "반려동물이 있다면 식물별 안전성을 먼저 확인하는 게 좋아요."
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "ravenala",
+       "monstera",
+       "fiddle",
+       "areca",
+       "stuckyi",
+       "snake-plant",
+       "marginata"
+      ],
+      "other": [],
+      "pet": "반려동물(강아지, 고양이)과 함께 지내신다면 몬스테라는 독성이 있으므로 피하시고, 안전한 아레카야자나 여인초 를 선택하는 것이 좋습니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "bengal",
+       "areca",
+       "marginata"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "rubber",
+       "dracaena",
+       "monstera",
+       "olive",
+       "strelitzia",
+       "pothos",
+       "stuckyi"
+      ],
+      "other": [],
+      "pet": "반려동물이나 어린아이가 있는 경우, 몬스테라나 스투키 등 일부 인기 식물의 독성 여부를 반드시 확인해야 합니다.[5] [7]"
+     }
+    ],
+    "2026-12-13": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "monstera",
+       "fiddle",
+       "rubber",
+       "strelitzia",
+       "marginata",
+       "benjamin",
+       "kentia",
+       "pachira",
+       "stuckyi",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": "- 반려동물이나 아이가 있다면 몬스테라, 고무나무류, 드라세나 등은 독성이 있으니 피하거나 손이 닿지 않는 곳에 두세요."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "ravenala",
+       "monstera",
+       "bengal",
+       "fiddle",
+       "areca",
+       "pachira"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "areca",
+       "fiddle",
+       "pachira"
+      ],
+      "other": [],
+      "pet": "거실이 밝은 편인지, 반려동물이 있는지에 따라 골라보면 좋아요."
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "ravenala",
+       "bengal",
+       "monstera"
+      ],
+      "other": [],
+      "pet": "아레카야자 거실 안쪽 ~ 창가 (반음지) 주 1~2회 (촉촉하게 관리) 가습 효과 우수, 반려동물에게 안전"
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "ravenala",
+       "areca",
+       "strelitzia",
+       "rubber",
+       "fiddle",
+       "monstera",
+       "pachira",
+       "marginata",
+       "olive"
+      ],
+      "other": [],
+      "pet": "파키라는 통통한 줄기가 특징이며, 반려동물이 잎을 씹을 수 있다면 고무나무류보다 고려할 만한 선택지입니다."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "rubber",
+       "monstera",
+       "dracaena",
+       "stuckyi",
+       "pothos",
+       "pachira"
+      ],
+      "other": [],
+      "pet": "반려동물이 있는 경우, 파키라처럼 독성이 없는 식물을 선택하는 것이 안전합니다.[7]"
+     }
+    ],
+    "2026-12-20": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "areca",
+       "pachira",
+       "benjamin",
+       "rubber",
+       "monstera",
+       "marginata",
+       "fiddle",
+       "strelitzia"
+      ],
+      "other": [],
+      "pet": "- 반려동물: 몬스테라, 고무나무, 드라세나 등은 동물이 먹으면 탈이 날 수 있어서 아레카야자나 파키라가 더 안전해요."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "fiddle",
+       "bengal",
+       "ravenala",
+       "strelitzia",
+       "areca",
+       "monstera",
+       "alocasia",
+       "pachira"
+      ],
+      "other": [],
+      "pet": "반려동물이 있다면: 고양이와 강아지를 키우신다면 독성이 있을 수 있는 알로카시아나 몬스테라보다는 상대적으로 안전한 아레카야자나 파키라 같은 수종을 알아보시는 것이 좋습니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "monstera",
+       "rubber",
+       "corn-plant",
+       "kentia",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "아이나 반려동물이 잎을 씹지 않게 주의하세요."
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "fiddle",
+       "bengal",
+       "ravenala",
+       "olive",
+       "monstera",
+       "rubber"
+      ],
+      "other": [],
+      "pet": "(반려동물 키우는 집이라면 수액·독성 여부 확인이 필요합니다.)"
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "marginata",
+       "ravenala",
+       "snake-plant",
+       "rubber",
+       "fiddle"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "rubber",
+       "monstera",
+       "dracaena",
+       "olive"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ]
+   }
+  },
+  {
+   "slug": "plants-indoor-air-quality-ko",
+   "label": "공기 좋은 화분",
+   "text": "실내 공기질에 가장 좋은 식물은?",
+   "weeks": {
+    "2026-10-25": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "pothos",
+       "peace-lily",
+       "areca",
+       "snake-plant",
+       "spider",
+       "philodendron",
+       "marginata"
+      ],
+      "other": [
+       "국화",
+       "거베라 데이지"
+      ],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "pothos",
+       "rhapis",
+       "rubber",
+       "boston",
+       "monstera",
+       "syngonium"
+      ],
+      "other": [],
+      "pet": "반려동물 주의사항: 스파티필름, 스킨답서스, 몬스테라 등의 식물은 강아지나 고양이가 물어뜯거나 섭취할 경우 독성(옥살산칼슘 등)을 일으킬 수 있으므로, 반려동물이 닿지 않는 높은 곳에 두거나 안…"
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "peace-lily",
+       "areca",
+       "ivy",
+       "philodendron",
+       "stuckyi",
+       "monstera",
+       "pachira",
+       "benjamin",
+       "dracaena"
+      ],
+      "other": [
+       "거베라 데이지"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "bengal",
+       "pothos",
+       "corn-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "pothos",
+       "snake-plant",
+       "stuckyi",
+       "bengal",
+       "rubber",
+       "osmunda",
+       "selaginella"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "snake-plant",
+       "peace-lily",
+       "areca",
+       "pachira",
+       "benjamin"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "pachira",
+       "crenata",
+       "zamia",
+       "rhapis",
+       "areca",
+       "stuckyi",
+       "corn-plant"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-01": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "areca",
+       "rubber",
+       "snake-plant",
+       "stuckyi",
+       "rhapis",
+       "pothos",
+       "peace-lily",
+       "boston"
+      ],
+      "other": [],
+      "pet": "특징: 실내 적응력이 좋아 초보자도 키우기 쉬우며 반려동물에게 안전합니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "spider"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "peace-lily",
+       "pothos",
+       "areca"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "areca",
+       "rhapis",
+       "rubber",
+       "pachira",
+       "peace-lily",
+       "pothos",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": "화장실이나 반려동물 배변 장소 근처에 두면 냄새 및 유해 성분 정화에 매우 효과적입니다."
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "rhapis",
+       "bamboo-palm",
+       "rubber",
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "areca",
+       "snake-plant",
+       "pothos",
+       "peace-lily",
+       "pachira"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "peperomia"
+      ],
+      "other": [
+       "크루시아"
+      ],
+      "pet": null
+     }
+    ],
+    "2026-11-08": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "ivy",
+       "pothos",
+       "ardisia",
+       "bengal",
+       "snake-plant",
+       "dracaena"
+      ],
+      "other": [
+       "브로멜리아드"
+      ],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.6-flash",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "pothos",
+       "snake-plant",
+       "stuckyi",
+       "boston",
+       "rubber"
+      ],
+      "other": [],
+      "pet": "⚠️ 주의: 반려동물(고양이·강아지)에게 독성이 있으므로 닿지 않는 곳에 놓아야 합니다."
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "stuckyi",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "peace-lily",
+       "rhapis",
+       "ivy",
+       "philodendron"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "boston"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "peace-lily",
+       "snake-plant",
+       "areca",
+       "monstera"
+      ],
+      "other": [],
+      "pet": "- 안전 확인: 어린이나 반려동물이 있다면 구입 전에 해당 식물의 안전성을 별도로 확인하는 편이 좋아요."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "peace-lily",
+       "snake-plant",
+       "areca",
+       "corn-plant",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-15": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "peace-lily",
+       "snake-plant",
+       "pothos",
+       "areca",
+       "parlor",
+       "benjamin",
+       "marginata",
+       "ivy"
+      ],
+      "other": [],
+      "pet": "- 스파티필럼, 스킨답서스, 필로덴드론 등은 고양이나 강아지가 먹으면 독성이 있을 수 있으니 반려동물이 있다면 주의하세요."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "rhapis"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "spider",
+       "philodendron",
+       "ivy",
+       "peace-lily",
+       "snake-plant",
+       "dracaena",
+       "areca"
+      ],
+      "other": [],
+      "pet": "🌱 관리 난이도와 반려동물 안전성"
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "boston"
+      ],
+      "other": [],
+      "pet": "혹시 식물을 두시려는 공간\\(거실, 침실, 사무실 등\\)이나 햇빛이 드는 정도, 또는 반려동물 친화적인 식물을 찾으시는지 알려주시면 그에 맞춰 더 정확히 골라드릴 수 있습니다\\!"
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "rhapis",
+       "snake-plant",
+       "ficus"
+      ],
+      "other": [],
+      "pet": "- 반려동물이나 아이가 있어 독성 여부가 중요한가요?"
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "pothos"
+      ],
+      "other": [],
+      "pet": "따라서 공기 정화 순위보다 현재 공간의 빛과 관리 난이도, 반려동물이나 어린아이와의 안전성을 먼저 고려하는 편이 현실적입니다."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "areca",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-22": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "pothos",
+       "pachira",
+       "monstera",
+       "zz",
+       "rubber",
+       "dracaena",
+       "stuckyi",
+       "rhapis"
+      ],
+      "other": [],
+      "pet": "반려동물이 있다면 독성 여부도 확인하는 것이 좋습니다."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "boston"
+      ],
+      "other": [],
+      "pet": "추천 장소: 거실, 현관, 작업 공간 (단, 반려동물에게 독성이 있을 수 있으므로 주의가 필요합니다)"
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "pachira"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "peace-lily",
+       "boston",
+       "ivy"
+      ],
+      "other": [
+       "관음죽(Dracaena fragrans)"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "pachira",
+       "snake-plant",
+       "boston",
+       "pothos"
+      ],
+      "other": [],
+      "pet": "- 반려동물이 있거나 밤에 잠을 잘 때: [2]"
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "rhapis",
+       "pothos",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "- 반려동물·아이 주의: 스파티필럼 등은 섭취 시 자극이나 독성을 유발할 수 있고, 일부 잎이 넓은 식물은 수액에 민감할 수 있으므로 닿지 않는 곳에 두는 것이 안전합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "peace-lily",
+       "snake-plant",
+       "areca",
+       "pothos",
+       "boston",
+       "stuckyi",
+       "pachira"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "peace-lily",
+       "snake-plant",
+       "stuckyi",
+       "pothos",
+       "parlor",
+       "areca"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-11-29": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "peace-lily",
+       "snake-plant",
+       "spider",
+       "pothos",
+       "ivy"
+      ],
+      "other": [],
+      "pet": "- 반려동물이나 아이가 있다면 식물의 독성을 먼저 확인하세요."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "areca",
+       "rubber",
+       "peace-lily",
+       "rhapis",
+       "snake-plant",
+       "stuckyi"
+      ],
+      "other": [],
+      "pet": "집안의 환경(햇빛의 양, 반려동물 유무 등)과 목적(가습, 침실용, 새집증후군 완화 등)에 맞춰 식물을 선택해 보세요!"
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/bing-copilot",
+      "plants": [
+       "snake-plant",
+       "peace-lily",
+       "rhapis",
+       "areca",
+       "philodendron",
+       "monstera"
+      ],
+      "other": [
+       "라벤더",
+       "유칼립투스"
+      ],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-mode",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "pothos"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "rhapis",
+       "anthurium"
+      ],
+      "other": [],
+      "pet": "다만 반려동물이나 어린아이가 섭취하지 않도록 주의해야 합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "areca",
+       "pothos",
+       "snake-plant",
+       "peace-lily",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "- 아이와 반려동물이 있다면 독성 여부를 확인해야 합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "snake-plant",
+       "pothos",
+       "areca",
+       "parlor"
+      ],
+      "other": [],
+      "pet": "반려동물이 있는 경우, 알로에나 산세베리아 등 일부 식물은 독성이 있을 수 있으므로 안전한 곳에 두어야 합니다.[6]"
+     }
+    ],
+    "2026-12-06": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "bengal",
+       "ardisia",
+       "benjamin",
+       "snake-plant",
+       "areca",
+       "stuckyi"
+      ],
+      "other": [],
+      "pet": "원하시면 키우는 환경(채광, 반려동물 유무 등)에 맞춘 식물 추천도 해드릴 수 있습니다."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "areca",
+       "snake-plant",
+       "stuckyi",
+       "peace-lily",
+       "rubber",
+       "rhapis"
+      ],
+      "other": [],
+      "pet": "(단, 반려동물이 먹지 않도록 주의해야 합니다.)"
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [
+       "pothos",
+       "snake-plant"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "pothos",
+       "parlor",
+       "ardisia"
+      ],
+      "other": [],
+      "pet": "원하시는 공간 크기나 햇빛·통풍 환경, 반려동물 유무를 알려주시면 더 잘 맞는 식물을 골라드릴게요."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "areca",
+       "snake-plant",
+       "stuckyi",
+       "peace-lily",
+       "boston"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "snake-plant",
+       "pothos",
+       "parlor",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": null
+     }
+    ],
+    "2026-12-13": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "peace-lily",
+       "pothos",
+       "areca",
+       "snake-plant",
+       "phalaenopsis",
+       "parlor",
+       "ficus",
+       "ivy"
+      ],
+      "other": [],
+      "pet": "- 반려동물이 있다면 주의하세요. 스킨답서스, 아이비, 스파티필름, 산세베리아 등은 고양이나 개가 먹으면 독성이 있을 수 있습니다."
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "areca",
+       "snake-plant",
+       "stuckyi",
+       "peace-lily",
+       "rhapis",
+       "rubber",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "pothos",
+       "ardisia",
+       "osmunda",
+       "selaginella"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "areca",
+       "pothos",
+       "snake-plant",
+       "ficus",
+       "stuckyi",
+       "ardisia"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "rubber",
+       "snake-plant",
+       "stuckyi",
+       "pothos",
+       "ardisia",
+       "rhapis",
+       "parlor",
+       "peace-lily"
+      ],
+      "other": [],
+      "pet": "식물 선택 시 반려동물이나 영유아의 섭취에 따른 독성 여부를 반드시 확인하고 안전한 곳에 배치해야 합니다.[7]"
+     }
+    ],
+    "2026-12-20": [
+     {
+      "model": "anthropic/claude-haiku-5.5",
+      "plants": [
+       "holly",
+       "pothos",
+       "ivy",
+       "ardisia",
+       "pachira",
+       "crenata",
+       "zamia",
+       "staghorn",
+       "goldcrest",
+       "benjamin",
+       "aglaonema"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "google/gemini-3.5-flash-lite",
+      "plants": [
+       "areca",
+       "snake-plant",
+       "stuckyi",
+       "peace-lily",
+       "pothos",
+       "pachira",
+       "rubber",
+       "bengal"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "openai/gpt-6-luna",
+      "plants": [],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/google-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "pachira",
+       "staghorn"
+      ],
+      "other": [],
+      "pet": "- 스파티필룸: 벤젠·암모니아 등 실내 오염물질 완화에 거론되고 관리가 비교적 쉬운 편이지만, 잎·뿌리 자극 가능성이 있어 반려동물이나 어린아이 손이 닿지 않는 곳에 두는 편이 안전합니다."
+     },
+     {
+      "model": "serpapi/naver-ai-mode",
+      "plants": [
+       "areca",
+       "snake-plant",
+       "pothos",
+       "peace-lily",
+       "parlor"
+      ],
+      "other": [],
+      "pet": null
+     },
+     {
+      "model": "serpapi/naver-ai-overview",
+      "plants": [
+       "areca",
+       "peace-lily",
+       "snake-plant",
+       "pothos"
+      ],
+      "other": [],
+      "pet": "반려동물이나 영유아가 있는 경우, 잉글리시 아이비 등 일부 식물은 독성이 있을 수 있으므로 안전한 배치가 필요합니다.[8] [9]"
+     }
+    ]
+   }
+  }
+ ]
+}

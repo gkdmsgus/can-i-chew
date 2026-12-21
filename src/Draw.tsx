@@ -1,0 +1,71 @@
+import type { ReactNode } from "react";
+import type { Plant } from "./shelf";
+
+const G = ["#1f7a4d", "#2f9a5f", "#145c3a", "#5bb36f"];
+const Leaf = ({ x, y, l, w, a, c, children }: { x: number; y: number; l: number; w: number; a: number; c: string; children?: ReactNode }) => (
+  <g transform={`translate(${x} ${y}) rotate(${a})`}><path d={`M0 0C${w} ${-l * 0.25} ${w * 0.8} ${-l * 0.8} 0 ${-l}C${-w * 0.8} ${-l * 0.8} ${-w} ${-l * 0.25} 0 0Z`} fill={c} />{children}</g>
+);
+const Heart = ({ x, y, s, a, c }: { x: number; y: number; s: number; a: number; c: string }) => (
+  <path transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} d="M0 0C-7-8-13-1-10 6-7 13-2 16 0 20 2 16 7 13 10 6 13-1 7-8 0 0Z" fill={c} />
+);
+const point = (x: number, y: number, a: number, r: number): [number, number] => [x + Math.sin((a * Math.PI) / 180) * r, y - Math.cos((a * Math.PI) / 180) * r];
+
+function Frond({ a, l, c, n = 7 }: { a: number; l: number; c: string; n?: number }) {
+  // 줄기가 바깥으로 휘고 잎이 양쪽으로 달린다
+  const bits: ReactNode[] = [];
+  let [x, y] = [50, 90], t = a * 0.3;
+  for (let i = 0; i < n; i++) {
+    const [nx, ny] = point(x, y, t, l / n);
+    bits.push(<line key={`s${i}`} x1={x} y1={y} x2={nx} y2={ny} stroke={c} strokeWidth="2.2" strokeLinecap="round" />);
+    if (i > 1) for (const k of [-1, 1]) bits.push(<Leaf key={`${i}${k}`} x={nx} y={ny} l={19 - i} w={3.4} a={t + k * 44} c={c} />);
+    [x, y] = [nx, ny]; t += a * 0.16;
+  }
+  return <>{bits}<Leaf x={x} y={y} l={12} w={3.4} a={t} c={c} /></>;
+}
+
+const shapes: Record<string, () => ReactNode> = {
+  sword: () => [[-24, 58, 0], [24, 62, 1], [-11, 76, 1], [12, 72, 0], [0, 84, 2]].map(([a, l, c], i) => <Leaf key={i} x={50 + a / 3} y={92} l={l} w={9} a={a} c={G[c]}><path d={`M0-4C3 ${-l * 0.4} 2 ${-l * 0.7} 0 ${-l + 6}`} stroke="#cfe07a" strokeWidth="2.4" fill="none" /></Leaf>),
+  rod: () => [[-17, 54, 0], [17, 60, 2], [-8, 72, 1], [9, 68, 0], [0, 80, 1]].map(([a, l, c], i) => <rect key={i} x={46} y={92 - l} width="8" height={l} rx="4" fill={G[c]} transform={`rotate(${a} 50 92)`} />),
+  vine: () => <><path d="M46 88C26 60 20 78 14 112M54 88C76 56 82 80 88 116M50 88C48 62 54 52 50 40" stroke={G[2]} strokeWidth="2.4" fill="none" />
+    {[[30, 66, .85, 20, 1], [20, 76, .8, 40, 0], [13, 94, .8, 10, 1], [70, 62, .9, -20, 0], [82, 74, .85, -40, 1], [88, 95, .8, -8, 0], [44, 50, .95, 40, 1], [57, 44, .95, -40, 0], [50, 26, .9, 0, 1], [36, 74, .8, 60, 2], [63, 72, .8, -60, 2]].map(([x, y, s, a, c], i) => <Heart key={i} x={x} y={y} s={s} a={a} c={G[c]} />)}</>,
+  zz: () => [-34, -13, 11, 33].map((a, j) => { const l = 78 - Math.abs(a) * 0.5; return <g key={a} transform={`translate(50 92) rotate(${a})`}><path d={`M0 0V${-l}`} stroke={G[2]} strokeWidth="3.4" />{Array.from({ length: 6 }, (_, i) => [-1, 1].map((k) => <Leaf key={`${i}${k}`} x={0} y={-18 - i * ((l - 20) / 6)} l={14} w={6} a={k * 58} c={G[(i + j) % 2]} />))}<Leaf x={0} y={-l + 3} l={13} w={6} a={0} c={G[1]} /></g>; }),
+  tree: () => <><path d="M50 92V34M50 66L36 50M50 58L66 44" stroke="#7a4a2b" strokeWidth="4" fill="none" strokeLinecap="round" />
+    {[[36, 52, 26, 11, -58, 0], [36, 52, 24, 11, -8, 1], [66, 46, 26, 11, 62, 1], [66, 46, 24, 11, 14, 0], [50, 40, 28, 12, -34, 2], [50, 40, 28, 12, 36, 0], [50, 38, 30, 12, 0, 1], [50, 70, 22, 9, 70, 2], [50, 74, 20, 9, -72, 1]].map(([x, y, l, w, a, c], i) => <Leaf key={i} x={x} y={y} l={l} w={w} a={a} c={G[c]}><path d={`M0-2V${-l + 5}`} stroke="#9fd6a0" strokeWidth="1.2" /></Leaf>)}</>,
+  split: () => <><path d="M50 92C46 70 32 62 26 52M50 92C54 66 70 62 76 50M50 92V40" stroke={G[2]} strokeWidth="3" fill="none" />
+    {[[26, 38, 1.55, 32, 0], [76, 36, 1.55, -32, 1], [50, 14, 1.75, 0, 0], [40, 62, 1.1, 58, 2], [62, 64, 1.1, -58, 2]].map(([x, y, s, a, c], i) => <g key={i} transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`}><path d="M0 0C-7-8-14-2-12 4L-6 5-12.500 7C-12 10-10 12-9 13L-4 10-7 15C-4 18-1 19 0 21 1 19 4 18 7 15L4 10 9 13C10 12 12 10 12.500 7L6 5 12 4C14-2 7-8 0 0Z" fill={G[c]} /></g>)}</>,
+  spathe: () => <>{[[-44, 46, 0], [44, 48, 1], [-20, 56, 1], [22, 56, 2], [0, 48, 0]].map(([a, l, c], i) => <Leaf key={i} x={50} y={92} l={l} w={11} a={a} c={G[c]} />)}
+    {[[-15, 80], [13, 72], [30, 58]].map(([a, l], i) => <g key={i} transform={`translate(50 92) rotate(${a})`}><path d={`M0 0V${-l + 14}`} stroke={G[3]} strokeWidth="2.2" /><Leaf x={0} y={-l + 18} l={22} w={9} a={8} c="#fff" /><path d={`M1 ${-l + 14}V${-l + 5}`} stroke="#f4c531" strokeWidth="3.4" strokeLinecap="round" /></g>)}</>,
+  spiky: () => <><path d="M50 92V52M50 74L62 62" stroke="#7a4a2b" strokeWidth="4.600" strokeLinecap="round" />{[-100, -74, -50, -27, -6, 14, 36, 58, 82, 104].map((a, i) => <Leaf key={a} x={50} y={54} l={40 - Math.abs(a) / 9} w={4.4} a={a} c={G[i % 3]} />)}{[30, 62, 92].map((a, i) => <Leaf key={a} x={63} y={62} l={24} w={3.8} a={a} c={G[i]} />)}</>,
+  banana: () => [[-40, 62, 0], [38, 64, 1], [-17, 80, 1], [16, 76, 2], [0, 88, 0]].map(([a, l, c], i) => <g key={i} transform={`translate(50 92) rotate(${a})`}><path d={`M0 0V${-l + 20}`} stroke={G[3]} strokeWidth="3.6" /><Leaf x={0} y={-l * 0.36} l={l * 0.64} w={14} a={0} c={G[c]}><path d={`M0-3V${-l * 0.6}`} stroke="#9fd6a0" strokeWidth="1.500" /></Leaf></g>),
+  palm: () => <>{[-50, 48, -29, 27, -9, 10].map((a, i) => <Frond key={a} a={a} l={72} c={G[i % 3]} />)}</>,
+  tall: () => <>{[-44, 40, -15, 14].map((a, i) => <Frond key={a} a={a} l={82} c={G[(i + 1) % 3]} n={8} />)}</>,
+  fan: () => <>{[[26, 56, -34], [74, 54, 34], [38, 32, -12], [63, 34, 14], [50, 62, 0]].map(([x, y, b], j) => <g key={j}><path d={`M50 92L${x} ${y}`} stroke="#7a4a2b" strokeWidth="2.600" />{[-78, -52, -26, 0, 26, 52, 78].map((a) => <Leaf key={a} x={x} y={y} l={23} w={3.600} a={a + b} c={G[j % 3]} />)}</g>)}</>,
+  braid: () => <><path d="M45 92C58 80 42 70 55 58 44 50 52 46 50 42M55 92C42 80 58 70 45 58 56 50 48 46 50 42" stroke="#9a6a3c" strokeWidth="5" fill="none" strokeLinecap="round" />
+    {[[50, 42, 0], [32, 34, -40], [68, 34, 40]].map(([x, y, b], j) => <g key={j}><path d={`M50 44L${x} ${y}`} stroke={G[2]} strokeWidth="2.4" />{[-76, -38, 0, 38, 76].map((a, i) => <Leaf key={a} x={x} y={y} l={25} w={7} a={a + b} c={G[(i + j) % 2]} />)}</g>)}</>,
+  orchid: () => <>{[[-64, 38, 0], [62, 38, 1], [-30, 30, 2]].map(([a, l, c], i) => <Leaf key={i} x={50} y={92} l={l} w={10} a={a} c={G[c]} />)}<path d="M50 92C48 60 44 30 62 20 76 13 84 24 88 34" stroke={G[2]} strokeWidth="2.600" fill="none" />
+    {[[50, 42], [54, 24], [70, 16], [84, 26], [90, 42]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-6" rx="4.6" ry="6.4" fill="#fff" stroke="#17214d" strokeWidth=".6" transform={`rotate(${a})`} />)}<circle r="3" fill="#ff4f7b" /></g>)}</>,
+  fern: () => [-84, 82, -58, 56, -34, 32, -12, 12].map((a, i) => <path key={a} d={`M50 92C${50 + a * 0.12} ${58 - (i % 3) * 5} ${50 + a * 0.35} ${34 + Math.abs(a) * 0.12} ${50 + a * 0.56} ${26 + Math.abs(a) * 0.62}`} stroke={G[i % 3]} strokeWidth="6.500" strokeLinecap="round" fill="none" />),
+};
+
+const POTS = ["#ff8fab", "#e8562a", "#fffaf0", "#3b7fc4"];
+export function PlantArt({ plant }: { plant: Plant }) {
+  const pot = POTS[[...plant.id].reduce((n, c) => n + c.charCodeAt(0), 0) % POTS.length];
+  const p = <g><path d="M30 88H70L65 120H35Z" fill={pot} stroke="#17214d" strokeWidth="1.5" /><rect x="27" y="84" width="46" height="9" rx="2" fill={pot} stroke="#17214d" strokeWidth="1.5" /></g>;
+  const art = (shapes[plant.shape] ?? shapes.tree)();
+  return <svg viewBox="0 0 100 122" aria-hidden="true" className="art">{plant.shape === "vine" ? <>{p}{art}</> : <>{art}{p}</>}</svg>;
+}
+
+export function Animal({ kind, mood }: { kind: "cat" | "dog"; mood: "walk" | "yuck" | "ok" | "huh" }) {
+  const ink = kind === "cat" ? "#17214d" : "#8a4b22";
+  const eye = mood === "yuck" ? <path d="M78 27l6 4-6 4M94 27l-6 4 6 4" stroke="#fffaf0" strokeWidth="2" fill="none" /> : mood === "ok" ? <path d="M77 32q3.500-5 7 0M89 32q3.500-5 7 0" stroke="#fffaf0" strokeWidth="2" fill="none" /> : <><circle cx="81" cy="30" r="3.4" fill="#fffaf0" /><circle cx="93" cy="30" r="3.4" fill="#fffaf0" /><circle cx={mood === "huh" ? 81 : 82.4} cy={mood === "huh" ? 28.600 : 30.500} r="1.700" fill="#17214d" /><circle cx={mood === "huh" ? 93 : 94.4} cy={mood === "huh" ? 28.600 : 30.500} r="1.700" fill="#17214d" /></>;
+  return (
+    <svg viewBox="0 0 116 82" aria-hidden="true" className={`animal ${mood}`}>
+      {kind === "cat" ? <path className="tail" d="M22 50C2 46 4 24 14 12" stroke={ink} strokeWidth="7" strokeLinecap="round" fill="none" /> : <path className="tail" d="M22 46C10 42 8 34 10 26" stroke={ink} strokeWidth="8" strokeLinecap="round" fill="none" />}
+      <g className="legs" stroke={ink} strokeWidth="8" strokeLinecap="round"><path className="l1" d="M28 56V76" /><path className="l2" d="M40 58V76" /><path className="l3" d="M64 58V76" /><path className="l4" d="M75 56V76" /></g>
+      <rect x="18" y="36" width="64" height="28" rx="14" fill={ink} />
+      {kind === "cat" ? <path d="M70 32V8L80 16H94L104 8V32C104 44 96 48 87 48S70 44 70 32Z" fill={ink} /> : <><path d="M70 30C70 16 78 12 87 12S104 16 104 30 97 48 87 48 70 44 70 30Z" fill={ink} /><path d="M73 14C62 14 62 34 68 38 74 34 76 24 76 16ZM101 14C112 14 112 34 106 38 100 34 98 24 98 16Z" fill="#5f3113" /></>}
+      {eye}<path d="M85 37h5l-2.500 3z" fill="#ff4f7b" />
+      {mood === "yuck" && <path d="M85 42q2.500 9 5.500 0z" fill="#ff4f7b" />}
+    </svg>
+  );
+}
