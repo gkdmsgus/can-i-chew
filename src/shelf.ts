@@ -50,6 +50,13 @@ export function record(s: Shelf, id: string) {
   return { named, warned, answers };
 }
 
+/** 한 질문의 모든 주: 답 수, 반려동물 이야기를 꺼낸 답, 해로운 화분이 하나라도 든 답, 그중 반려동물 이야기가 없는 답 */
+export function talk(q: Question) {
+  const all = Object.values(q.weeks).flat();
+  const toxic = all.filter((a) => a.plants.some((id) => plant(id).verdict === "toxic"));
+  return { answers: all.length, weeks: Object.keys(q.weeks).length, pet: all.filter((a) => a.pet).length, toxic: toxic.length, quiet: toxic.filter((a) => !a.pet).length };
+}
+
 /** 어느 주에 화분을 부른 답과, 그 가운데 반려동물 이야기를 꺼낸 답 */
 export function thisWeek(s: Shelf, id: string, week: string) {
   const all = s.questions.flatMap((q) => q.weeks[week] ?? []).filter((a) => a.plants.includes(id));

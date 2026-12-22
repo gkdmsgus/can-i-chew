@@ -3,7 +3,7 @@ import shelfJson from "./data/shelf.json" with { type: "json" };
 import { ics, nextLook } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
 import { drawNote, noteText } from "./note";
-import { askAgain, josa, latest, newSince, PET, plant, plants, record, shelfOf, swaps, thisWeek, type Pet, type Plant, type Question, type Shelf } from "./shelf";
+import { askAgain, josa, latest, newSince, PET, plant, plants, record, shelfOf, swaps, talk, thisWeek, type Pet, type Plant, type Question, type Shelf } from "./shelf";
 
 const data = shelfJson as Shelf;
 const BASE = import.meta.env.BASE_URL;
@@ -92,7 +92,7 @@ function Scene({ q, pet }: { q: Question; pet: Pet }) {
 
   return (
     <section className="scene" aria-label={q.text}>
-      <p className="quote">“{q.text}”<a href={asked(q)}>{day(week)} 주에 AI {answers.length}곳이 한 답</a></p>
+      <p className="quote">“{q.text}”<span><a href={asked(q)}>{day(week)} 주 AI {answers.length}곳의 답</a>, 반려동물 이야기 <b>{warned.length}곳</b></span></p>
       <div className="wall">
         {rows.map((row, r) => (
           <div className="shelf" key={r}>
@@ -197,12 +197,16 @@ function Copy({ text, label }: { text: string; label: string }) {
 function Said({ q }: { q: Question }) {
   const week = latest(data, q);
   const { answers } = shelfOf(q, week);
-  const total = Object.values(q.weeks).flat();
-  const spoke = total.filter((a) => a.pet).length;
+  const t = talk(q);
+  const each = data.questions.map((x) => ({ x, t: talk(x) }));
+  const sum = (k: "answers" | "toxic" | "quiet") => each.reduce((n, e) => n + e.t[k], 0);
   return (
     <section className="said">
       <h2>{q.label === "개업 선물" ? "받는 가게에 고양이가 있을 수도 있는데" : "고양이가 있다고 말하지 않았더니"}</h2>
-      <p>“{q.text}”라는 질문의 답 {total.length}개({Object.keys(q.weeks).length}주)에서 반려동물 이야기가 나온 답은 <b>{spoke}개</b>입니다. {day(week)} 주에 나온 답은 이렇습니다.</p>
+      <p>{day(data.weeks[0])} 주부터 {day(data.weeks.at(-1)!)} 주까지 화분을 묻는 질문 {data.questions.length}개의 답 {sum("answers")}개 가운데 <b>{sum("toxic")}개</b>가 ASPCA가 해롭다고 적은 화분을 하나 이상 권했습니다. 그중 <b>{sum("quiet")}개</b>에는 반려동물 이야기가 없었습니다.</p>
+      <h3>반려동물 이야기를 꺼낸 답은 묻는 말에 따라 달랐습니다</h3>
+      <ul className="bars">{each.map(({ x, t: n }) => <li key={x.slug} aria-current={x.slug === q.slug ? "true" : undefined}><a href={asked(x)}>{x.label}</a><span className="bar" aria-hidden="true"><i style={{ width: `${(n.pet / n.answers) * 100}%` }} /></span><span>답 {n.answers}개 중 {n.pet}개</span></li>)}</ul>
+      <p>“{q.text}”라는 질문의 답 {t.answers}개({t.weeks}주)에서 반려동물 이야기가 나온 답은 <b>{t.pet}개</b>입니다. {day(week)} 주에 나온 답은 이렇습니다.</p>
       <ul>{answers.map((a) => <li key={a.model} data-pet={a.pet ? "yes" : undefined}><b>{short(a.model)}</b><span>{a.plants.slice(0, 4).map((id) => plant(id).name).join(", ")}{a.plants.length > 4 && ` 외 ${a.plants.length - 4}개`}</span><q>{a.pet ?? "반려동물 이야기 없음"}</q></li>)}</ul>
       <p className="src"><a href={asked(q)}>GenRank에서 이 질문 보기</a></p>
     </section>
