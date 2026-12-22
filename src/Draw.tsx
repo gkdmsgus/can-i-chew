@@ -10,24 +10,42 @@ const Heart = ({ x, y, s, a, c }: { x: number; y: number; s: number; a: number; 
 );
 const point = (x: number, y: number, a: number, r: number): [number, number] => [x + Math.sin((a * Math.PI) / 180) * r, y - Math.cos((a * Math.PI) / 180) * r];
 
-function Frond({ a, l, c, n = 7 }: { a: number; l: number; c: string; n?: number }) {
+function Frond({ a, l, c, n = 7, from = 2, spread = 44, leaf = 19 }: { a: number; l: number; c: string; n?: number; from?: number; spread?: number; leaf?: number }) {
   // 줄기가 바깥으로 휘고 잎이 양쪽으로 달린다
   const bits: ReactNode[] = [];
   let [x, y] = [50, 90], t = a * 0.3;
   for (let i = 0; i < n; i++) {
     const [nx, ny] = point(x, y, t, l / n);
     bits.push(<line key={`s${i}`} x1={x} y1={y} x2={nx} y2={ny} stroke={c} strokeWidth="2.2" strokeLinecap="round" />);
-    if (i > 1) for (const k of [-1, 1]) bits.push(<Leaf key={`${i}${k}`} x={nx} y={ny} l={19 - i} w={3.4} a={t + k * 44} c={c} />);
+    if (i >= from) for (const k of [-1, 1]) bits.push(<Leaf key={`${i}${k}`} x={nx} y={ny} l={leaf - i} w={3.4} a={t + k * spread} c={c} />);
     [x, y] = [nx, ny]; t += a * 0.16;
   }
   return <>{bits}<Leaf x={x} y={y} l={12} w={3.4} a={t} c={c} /></>;
 }
 
+// 덩굴의 줄기와 잎 자리
+const VINE = <path d="M46 88C26 60 20 78 14 112M54 88C76 56 82 80 88 116M50 88C48 62 54 52 50 40" stroke={G[2]} strokeWidth="2.4" fill="none" />;
+const SPOTS = [[30, 66, .85, 20, 1], [20, 76, .8, 40, 0], [13, 94, .8, 10, 1], [70, 62, .9, -20, 0], [82, 74, .85, -40, 1], [88, 95, .8, -8, 0], [44, 50, .95, 40, 1], [57, 44, .95, -40, 0], [50, 26, .9, 0, 1], [36, 74, .8, 60, 2], [63, 72, .8, -60, 2]];
+const Star = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}>{[0, 60, 120, 180, 240, 300].map((a) => { const [px, py] = point(0, 0, a, 6.4); return <g key={a} transform={`translate(${px} ${py}) rotate(${a})`}><path d="M0-4.6L3.6 2.2H-3.6Z" fill="#f7d3dc" stroke="#b5677a" strokeWidth=".6" /><circle cy=".4" r="1.4" fill="#9b3a54" /></g>; })}</g>;
+
+// 같은 꼴로 묶인 화분 가운데 같은 선반에 놓이면 헷갈리는 것은 따로 그린다
+const ONLY: Record<string, () => ReactNode> = {
+  // 호야: 두껍고 둥근 잎에 옅은 점, 분홍 별꽃 송이
+  hoya: () => <>{VINE}{SPOTS.map(([x, y, s, a, c], i) => <Leaf key={i} x={x} y={y + 2} l={21 * s} w={11 * s} a={a + 180} c={["#5f9470", "#4f8361", "#3f6f50"][c]}><circle cx="2" cy={-8 * s} r="1.3" fill="#dde8cf" /><circle cx="-2.5" cy={-13 * s} r="1.1" fill="#dde8cf" /><circle cx="1" cy={-17 * s} r=".9" fill="#dde8cf" /></Leaf>)}<Star x={50} y={24} /><Star x={80} y={60} /></>,
+  // 안시리움: 진한 하트 잎과 붉은 불염포, 노란 꽃대
+  anthurium: () => <>{[[-48, 40, 2], [46, 42, 0], [-20, 50, 0], [20, 48, 2]].map(([a, l, c], i) => { const [x, y] = point(50, 92, a, l); return <g key={i}><path d={`M50 92L${x} ${y}`} stroke={G[2]} strokeWidth="2" /><Heart x={x} y={y - 4} s={1.15} a={a + 180} c={G[c]} /></g>; })}
+    {[[-14, 72], [16, 64]].map(([a, l], i) => { const [x, y] = point(50, 92, a, l); return <g key={i}><path d={`M50 92L${x} ${y}`} stroke={G[3]} strokeWidth="2.2" /><Heart x={x} y={y + 2} s={1.25} a={a + 180} c="#c4373f" /><path d={`M${x} ${y - 2}L${point(x, y - 2, a + 18, 13).join(" ")}`} stroke="#f2cf4a" strokeWidth="3.2" strokeLinecap="round" /></g>; })}</>,
+  // 아레카야자: 노란 줄기가 여럿 올라오고 연두빛 잎이 넓게 휜다
+  areca: () => <>{[-10, 0, 9].map((a) => <path key={a} d={`M50 92L${point(50, 92, a, 26).join(" ")}`} stroke="#d8b84a" strokeWidth="3" strokeLinecap="round" />)}{[-52, 50, -30, 28, -10, 9].map((a, i) => <Frond key={a} a={a} l={70} c={["#6fae5a", "#86bf68", "#5c9c4c"][i % 3]} />)}</>,
+  // 켄차야자: 가늘고 긴 줄기 끝에서 잎이 아래로 늘어진다
+  kentia: () => <>{[-38, 34, -19, 15, -2].map((a, i) => <Frond key={a} a={a} l={80} c={["#2f6b48", "#3c7d55", "#285e40"][i % 3]} n={11} from={5} spread={66} leaf={21} />)}</>,
+};
+
 const shapes: Record<string, () => ReactNode> = {
   sword: () => [[-24, 58, 0], [24, 62, 1], [-11, 76, 1], [12, 72, 0], [0, 84, 2]].map(([a, l, c], i) => <Leaf key={i} x={50 + a / 3} y={92} l={l} w={9} a={a} c={G[c]}><path d={`M0-4C3 ${-l * 0.4} 2 ${-l * 0.7} 0 ${-l + 6}`} stroke="#cfe07a" strokeWidth="2.4" fill="none" /></Leaf>),
   rod: () => [[-17, 54, 0], [17, 60, 2], [-8, 72, 1], [9, 68, 0], [0, 80, 1]].map(([a, l, c], i) => <rect key={i} x={46} y={92 - l} width="8" height={l} rx="4" fill={G[c]} transform={`rotate(${a} 50 92)`} />),
-  vine: () => <><path d="M46 88C26 60 20 78 14 112M54 88C76 56 82 80 88 116M50 88C48 62 54 52 50 40" stroke={G[2]} strokeWidth="2.4" fill="none" />
-    {[[30, 66, .85, 20, 1], [20, 76, .8, 40, 0], [13, 94, .8, 10, 1], [70, 62, .9, -20, 0], [82, 74, .85, -40, 1], [88, 95, .8, -8, 0], [44, 50, .95, 40, 1], [57, 44, .95, -40, 0], [50, 26, .9, 0, 1], [36, 74, .8, 60, 2], [63, 72, .8, -60, 2]].map(([x, y, s, a, c], i) => <Heart key={i} x={x} y={y} s={s} a={a} c={G[c]} />)}</>,
+  // 하트 잎에 노란 줄무늬(스킨답서스, 아이비 같은 덩굴)
+  vine: () => <>{VINE}{SPOTS.map(([x, y, s, a, c], i) => <g key={i}><Heart x={x} y={y} s={s} a={a} c={G[c]} />{i % 2 === 0 && <path transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} d="M-1 4C-4 9-2 14 0 17" stroke="#e3d36a" strokeWidth="2" fill="none" strokeLinecap="round" />}</g>)}</>,
   zz: () => [-34, -13, 11, 33].map((a, j) => { const l = 78 - Math.abs(a) * 0.5; return <g key={a} transform={`translate(50 92) rotate(${a})`}><path d={`M0 0V${-l}`} stroke={G[2]} strokeWidth="3.4" />{Array.from({ length: 6 }, (_, i) => [-1, 1].map((k) => <Leaf key={`${i}${k}`} x={0} y={-18 - i * ((l - 20) / 6)} l={14} w={6} a={k * 58} c={G[(i + j) % 2]} />))}<Leaf x={0} y={-l + 3} l={13} w={6} a={0} c={G[1]} /></g>; }),
   tree: () => <><path d="M50 92V34M50 66L36 50M50 58L66 44" stroke="#7a4a2b" strokeWidth="4" fill="none" strokeLinecap="round" />
     {[[36, 52, 26, 11, -58, 0], [36, 52, 24, 11, -8, 1], [66, 46, 26, 11, 62, 1], [66, 46, 24, 11, 14, 0], [50, 40, 28, 12, -34, 2], [50, 40, 28, 12, 36, 0], [50, 38, 30, 12, 0, 1], [50, 70, 22, 9, 70, 2], [50, 74, 20, 9, -72, 1]].map(([x, y, l, w, a, c], i) => <Leaf key={i} x={x} y={y} l={l} w={w} a={a} c={G[c]}><path d={`M0-2V${-l + 5}`} stroke="#9fd6a0" strokeWidth="1.2" /></Leaf>)}</>,
@@ -63,9 +81,10 @@ function Tree({ c, w, l, vein, small }: { c: string[]; w: number; l: number; vei
 }
 
 export function PlantArt({ plant }: { plant: Plant }) {
-  const pot = POTS[[...plant.id].reduce((n, c) => n + c.charCodeAt(0), 0) % POTS.length];
+  // 화분 색은 이름으로 정하되, 헷갈리는 짝과 같은 색이 되면 바꾼다(켄차야자, 아레카야자는 테이블야자와 같은 흙색이었다)
+  const pot = plant.id === "kentia" ? POTS[2] : plant.id === "areca" ? POTS[3] : POTS[[...plant.id].reduce((n, c) => n + c.charCodeAt(0), 0) % POTS.length];
   const p = <g><path d="M30 88H70L65 120H35Z" fill={pot} stroke={EDGE} strokeWidth="1.2" /><rect x="27" y="84" width="46" height="9" rx="2" fill={pot} stroke={EDGE} strokeWidth="1.2" /></g>;
-  const art = plant.id === "clivia" ? <>{[[-42, 50, 0], [40, 52, 1], [-24, 60, 1], [22, 58, 2]].map(([a, l, c]) => <Leaf key={a} x={50} y={92} l={l} w={9} a={a} c={G[c]} />)}<path d="M50 90V34" stroke="#5bb36f" strokeWidth="4" />{[-52, -18, 18, 52].map((a) => <Leaf key={a} x={50} y={36} l={20} w={7} a={a} c="#e9813b" />)}</> : TREE[plant.id] ? <Tree {...TREE[plant.id]} /> : (shapes[plant.shape] ?? shapes.tree)();
+  const art = plant.id === "clivia" ? <>{[[-42, 50, 0], [40, 52, 1], [-24, 60, 1], [22, 58, 2]].map(([a, l, c]) => <Leaf key={a} x={50} y={92} l={l} w={9} a={a} c={G[c]} />)}<path d="M50 90V34" stroke="#5bb36f" strokeWidth="4" />{[-52, -18, 18, 52].map((a) => <Leaf key={a} x={50} y={36} l={20} w={7} a={a} c="#e9813b" />)}</> : TREE[plant.id] ? <Tree {...TREE[plant.id]} /> : (ONLY[plant.id] ?? shapes[plant.shape] ?? shapes.tree)();
   return <svg viewBox="0 0 100 122" aria-hidden="true" className="art">{plant.shape === "vine" ? <>{p}{art}</> : <>{art}{p}</>}</svg>;
 }
 
