@@ -48,6 +48,10 @@ main>h1{margin:0;padding:8px var(--side) 0;font-size:clamp(31px,8.400vw,54px);li
 .say{font-size:clamp(25px,6vw,36px);line-height:1.25;margin:0 0 6px}.say em{font-style:normal;color:var(--bite)}
 .found p:not(.say){max-width:32em;margin:0 auto 16px}
 .rest{margin:22px 0 0;font-size:15px;color:var(--dim)}
+.floor .write{display:block;margin:4px auto 0;text-decoration:underline;text-underline-offset:4px;color:var(--dim)}
+.paste{padding:14px var(--side) 40px;max-width:760px;margin:0 auto}.paste label{display:block;font-weight:600;margin-bottom:8px}
+.paste textarea{display:block;width:100%;min-height:180px;padding:12px 14px;border:1px solid var(--dim);border-radius:12px;background:var(--paper);font:inherit;color:inherit;resize:vertical}
+.paste .row{justify-content:flex-start;margin-top:4px}
 a.toxic{color:var(--bite)}a.safe{color:var(--leaf)}
 .row{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center}
 .row a:not(.big){min-height:44px;display:inline-flex;align-items:center}
@@ -94,6 +98,7 @@ dialog::backdrop{background:#20302aa8}
 .single>p:last-child{margin-top:34px}
 footer{background:var(--ink);color:#d9e2dc;padding:26px var(--side) 44px;font-size:15px}
 @keyframes shake{25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}
+@media(min-width:561px){.floor .write{display:inline-flex;align-items:center;margin:0 0 0 18px;vertical-align:middle}}
 @media(min-width:900px){main>h1 br{display:none}main>h1{font-size:46px}.asks,.pick{padding-top:10px}}
 @media(max-width:560px){.asks{gap:0 14px;font-size:15px}.pot .art{width:88%}.said li{grid-template-columns:1fr}.said li q{grid-column:1}.tag{font-size:13px}.quote{font-size:16px}.said .bars li{grid-template-columns:1fr auto}.bars .bar{grid-column:1/-1;grid-row:2;margin-top:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

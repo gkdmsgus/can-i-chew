@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { askAgain, idOf, josa, latest, newSince, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, type Question, type Shelf } from "../src/shelf.ts";
+import { askAgain, fromText, idOf, josa, latest, newSince, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, type Question, type Shelf } from "../src/shelf.ts";
 import { noteText } from "../src/note.ts";
 import { ics, nextLook } from "../src/calendar.ts";
 
@@ -62,6 +62,39 @@ test("질문마다 센 답의 합이 전체와 맞는다", () => {
   }
   assert.equal(answers, record(data, plants[0].id).answers);
 });
+test("붙여 넣은 답에서 화분 이름을 나온 순서대로 찾는다", () => {
+  assert.deepEqual(fromText(""), { ids: [], ask: [] });
+  assert.deepEqual(fromText("오늘 날씨가 좋네요"), { ids: [], ask: [] });
+  assert.deepEqual(fromText("1. **스킨 답서스**: 튼튼해요\n2. 몬스테라\n3. 스킨답서스 또"), { ids: ["pothos", "monstera"], ask: [] }, "띄어쓰기가 달라도 한 번만");
+  assert.deepEqual(fromText("호접란을 추천해요").ids, ["phalaenopsis"], "호접란 속의 접란을 따로 세지 않는다");
+  assert.deepEqual(fromText("고무나무(뱅갈고무나무)").ids, ["bengal"], "자세한 이름이 있으면 뭉뚱그린 이름은 뺀다");
+  assert.deepEqual(fromText("극락조 \\(여인초\\)").ids, ["strelitzia", "ravenala"], "마크다운 역슬래시");
+  assert.deepEqual(fromText("스파티필럼, 스파트필름, 떡갈잎고무나무, 보스톤 고사리").ids, ["peace-lily", "fiddle", "boston"], "AI가 자주 쓰는 다른 표기");
+  assert.deepEqual(fromText("올리브유를 바른 잎, 올리브색 화분, 올리브 오일. 큰 고비를 넘겼다면 물을 주세요.").ids, [], "식물이 아닌 올리브와 고비");
+  assert.deepEqual(fromText("올리브나무와 고비, 부처손").ids, ["olive", "osmunda", "selaginella"]);
+});
+test("돈나무는 어느 식물인지 모르면 학명을 물어볼 것으로 둔다", () => {
+  assert.deepEqual(fromText("돈나무가 좋아요"), { ids: [], ask: ["돈나무"] });
+  assert.deepEqual(fromText("돈나무 (파키라)"), { ids: ["pachira"], ask: [] });
+  assert.deepEqual(fromText("금전수(돈나무)와 파키라"), { ids: ["zz", "pachira"], ask: [] });
+  assert.deepEqual(fromText("금전수, 그리고 돈나무"), { ids: ["zz"], ask: ["돈나무"] });
+});
+test("받아 둔 원문에서 GenRank가 뽑은 화분을 거의 다 찾는다", { skip: !existsSync("data") && "data/가 없는 곳(새 워크트리, CI)" }, () => {
+  let want = 0, got = 0;
+  for (const q of data.questions) for (const [w, list] of Object.entries(q.weeks)) {
+    const raw = JSON.parse(readFileSync(`data/${q.slug}.${w}.json`, "utf8")) as { responses: { model_id: string; response_text: string }[] };
+    for (const a of list) {
+      const found = fromText(raw.responses.find((r) => r.model_id === a.model)!.response_text).ids;
+      want += a.plants.length; got += a.plants.filter((id) => found.includes(id)).length;
+    }
+  }
+  assert.ok(got / want >= 0.975, `${got}/${want}`);
+});
+test("붙여 넣은 답에는 질문이 없으니 바꿀 화분은 많이 불린 순서", () => {
+  const s = swaps(data, null, data.weeks.at(-1)!, ["areca"]);
+  assert.ok(s.length > 0 && s.every((p) => p.verdict === "safe" && p.id !== "areca"));
+  assert.ok(record(data, s[0].id).named >= record(data, s.at(-1)!.id).named);
+});
 test("새로 불린 화분은 지난 주에 없던 것만", () => {
   const cur = data.weeks.at(-1)!, was = data.weeks.at(-2)!;
   assert.deepEqual(newSince(data, cur), []);
@@ -77,4 +110,5 @@ test("조사와 쪽지 문장", () => {
   assert.equal(josa("고양이", "이가"), "고양이가"); assert.equal(josa("AI 6곳", "이가"), "AI 6곳이"); assert.equal(josa("호접란", "을를"), "호접란을");
   assert.match(noteText({ who: "고양이와 강아지", buy: ["파키라"], avoid: ["금전수"], ask: [], week: "12월 20일", label: "" }), /^고양이와 강아지를 키웁니다\.\n사도 되는 것: 파키라\n빼 주세요: 금전수\n/);
   assert.match(askAgain(data.questions[0], "dog"), /^강아지를 키워요\. /);
+  assert.match(noteText({ who: "고양이", buy: ["파키라"], avoid: [], ask: ["돈나무"], week: "", label: "" }), /학명을 물어볼 것: 돈나무\n\(독성 정보: ASPCA\)$/, "붙여 넣은 답에는 GenRank 측정 주가 없다");
 });

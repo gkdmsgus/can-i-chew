@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import shelfJson from "./data/shelf.json" with { type: "json" };
 import { ics, nextLook } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
 import { drawNote, noteText } from "./note";
-import { askAgain, josa, latest, newSince, PET, plant, plants, record, shelfOf, swaps, talk, thisWeek, type Pet, type Plant, type Question, type Shelf } from "./shelf";
+import { askAgain, fromText, josa, latest, newSince, PET, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, type Pet, type Plant, type Question, type Shelf } from "./shelf";
 
 const data = shelfJson as Shelf;
 const BASE = import.meta.env.BASE_URL;
@@ -37,17 +37,23 @@ export default function App({ page }: { page: Page }) {
 function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: string }) {
   const [slug, setSlug] = useState(first ?? data.questions[0].slug);
   const q = data.questions.find((x) => x.slug === slug) ?? data.questions[0];
-  const choose = (s: string) => { setSlug(s); history.pushState(null, "", `${BASE}q/${s}/`); };
-  useEffect(() => { const back = () => setSlug(location.pathname.match(/\/q\/([^/]+)/)?.[1] ?? data.questions[0].slug); addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
+  // 질문의 선반, 답을 붙여 넣는 칸, 붙여 넣은 답의 선반 셋 중 하나를 보인다
+  const [mode, setMode] = useState<"q" | "write" | "got">("q");
+  const [text, setText] = useState("");
+  const [got, setGot] = useState<Got | null>(null);
+  const choose = (s: string) => { setMode("q"); setSlug(s); history.pushState(null, "", `${BASE}q/${s}/`); };
+  useEffect(() => { const back = () => { setMode("q"); setSlug(location.pathname.match(/\/q\/([^/]+)/)?.[1] ?? data.questions[0].slug); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
   return (
     <main>
       <Back />
       <h1>AI가 골라 준 화분, <br />{josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
       <div className="pick" role="group" aria-label="우리 집에 사는 동물"><span>우리 집에는</span>{(["cat", "dog", "both"] as Pet[]).map((k) => <button key={k} aria-pressed={pet === k} onClick={() => pick(k)}>{k === "both" ? "둘 다" : PET[k].who}</button>)}</div>
       <nav className="asks" aria-label="AI에게 물은 말">
-        {data.questions.map((x) => <a key={x.slug} href={`${BASE}q/${x.slug}/`} aria-current={x.slug === q.slug ? "true" : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); choose(x.slug); }}>{x.label}</a>)}
+        {data.questions.map((x) => <a key={x.slug} href={`${BASE}q/${x.slug}/`} aria-current={mode === "q" && x.slug === q.slug ? "true" : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); choose(x.slug); }}>{x.label}</a>)}
       </nav>
-      <Scene key={q.slug} q={q} pet={pet} />
+      {mode === "q" && <Scene key={q.slug} q={q} pet={pet} write={() => setMode("write")} />}
+      {mode === "write" && <Paste text={text} setText={setText} go={(g) => { setGot(g); setMode("got"); }} back={() => setMode("q")} />}
+      {mode === "got" && got && <Scene key={got.ids.join()} q={null} got={got} pet={pet} write={() => setMode("write")} />}
       <Said q={q} pet={pet} />
       <Mine pet={pet} />
       <Ask q={q} pet={pet} />
@@ -55,9 +61,34 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
   );
 }
 
-function Scene({ q, pet }: { q: Question; pet: Pet }) {
-  const week = latest(data, q);
-  const { picks, answers, warned } = useMemo(() => shelfOf(q, week), [q, week]);
+type Got = ReturnType<typeof fromText> & { pet: string | null };
+
+// 사람이 붙여 넣은 답. 글은 이 기기 밖으로 보내지 않고 저장하지 않는다
+function Paste({ text, setText, go, back }: { text: string; setText: (t: string) => void; go: (g: Got) => void; back: () => void }) {
+  const [msg, setMsg] = useState<ReactNode>("");
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const found = fromText(text);
+    if (!text.trim()) return setMsg("붙여 넣은 글이 없어요.");
+    if (!found.ids.length) return setMsg(<>찾은 화분이 없어요. {found.ask.length > 0 && <>‘{found.ask.join(", ")}’는 두 식물에 함께 쓰는 이름이라 선반에 올리지 않았습니다. 꽃집에서 학명을 물어보세요. </>}표에 없는 화분은 학명을 알면 <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA 목록</a>에서 찾아보세요.</>);
+    go({ ...found, pet: petLine(text) });
+  };
+  return (
+    <form className="paste" onSubmit={submit}>
+      <label htmlFor="paste">AI에게 받은 답을 그대로 붙여 넣으세요</label>
+      <textarea id="paste" ref={ref} rows={7} value={text} onChange={(e) => { setText(e.target.value); setMsg(""); }} placeholder="예: 키우기 쉬운 식물로는 산세베리아, 스킨답서스, 테이블야자가 있어요." />
+      <p className="src">글은 이 기기 밖으로 보내지 않고 저장하지 않습니다. 표에 있는 화분 {plants.length}가지의 우리말 이름으로 찾습니다.</p>
+      <div className="row"><button className="big">선반에 올리기</button><button type="button" onClick={back}>돌아가기</button></div>
+      <p role="status">{msg}</p>
+    </form>
+  );
+}
+
+function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet; write: () => void }) {
+  const week = q ? latest(data, q) : data.weeks.at(-1)!;
+  const { picks, answers, warned } = useMemo(() => (q ? shelfOf(q, week) : { picks: got!.ids.map((id) => ({ plant: plant(id), models: [] as string[] })), answers: [], warned: [] }), [q, week, got]);
   const start = picks.slice(0, ROW * 2).map((p) => p.plant.id);
   const [now, setNow] = useState(start);          // 지금 선반
   const [seen, setSeen] = useState(0);            // 냄새를 맡은 개수
@@ -91,8 +122,9 @@ function Scene({ q, pet }: { q: Question; pet: Pet }) {
   const names = models(picks.find((p) => p.plant.verdict === "toxic")?.models ?? []);
 
   return (
-    <section className="scene" aria-label={q.text}>
-      <p className="quote">“{q.text}”<span><a href={asked(q)}>{day(week)} 주 AI {answers.length}곳의 답</a>, 반려동물 이야기 <b>{warned.length}곳</b></span></p>
+    <section className="scene" aria-label={q ? q.text : "붙여 넣은 답"}>
+      {q ? <p className="quote">“{q.text}”<span><a href={asked(q)}>{day(week)} 주 AI {answers.length}곳의 답</a>, 반려동물 이야기 <b>{warned.length}곳</b></span></p>
+        : <p className="quote">붙여 넣은 답에 나온 화분<span>{picks.length}가지를 찾았습니다{got!.ask.length > 0 && <>. ‘{got!.ask.join(", ")}’는 두 식물에 함께 쓰는 이름이라 올리지 않았습니다</>}</span></p>}
       <div className="wall">
         {rows.map((row, r) => (
           <div className="shelf" key={r}>
@@ -101,7 +133,7 @@ function Scene({ q, pet }: { q: Question; pet: Pet }) {
               return (
                 <button key={id} className={`pot ${known ? p.verdict : ""}`} onClick={() => setOpen(id)} aria-label={`${p.name}${known ? `, ${VERDICT[p.verdict]}` : ""}`}>
                   <PlantArt plant={p} />
-                  <span className="tag"><b>{p.name}</b><i>{known ? VERDICT[p.verdict] : `AI ${picks.find((x) => x.plant.id === id)?.models.length ?? 0}곳`}</i></span>
+                  <span className="tag"><b>{p.name}</b><i>{known ? VERDICT[p.verdict] : q ? `AI ${picks.find((x) => x.plant.id === id)?.models.length ?? 0}곳` : ""}</i></span>
                 </button>
               );
             })}
@@ -113,16 +145,17 @@ function Scene({ q, pet }: { q: Question; pet: Pet }) {
         ))}
       </div>
       <div className="floor" ref={end}>
-        {seen === 0 && !going && <><div className="wait">{kinds.map((k) => <Animal key={k} kind={k} mood="walk" />)}</div><button className="big" onClick={() => setGoing(true)}>{PET[pet].who} 올려보내기</button></>}
+        {seen === 0 && !going && <><div className="wait">{kinds.map((k) => <Animal key={k} kind={k} mood="walk" />)}</div><button className="big" onClick={() => setGoing(true)}>{PET[pet].who} 올려보내기</button><button className="write" onClick={write}>{q ? "AI에게 따로 받은 답 붙여 넣기" : "다른 답 넣기"}</button></>}
         {going && <p className="say" aria-live="polite">{seen === 0 ? "올라가는 중" : `${plant(now[at]).name}: ${VERDICT[plant(now[at]).verdict]}`}</p>}
         {done && !going && bad.length > 0 && (
           <div className="found" aria-live="polite">
             <p className="say">{now.length}개 중 <em>{bad.length}개</em>가 {PET[pet].who}에게 해로워요.</p>
-            <p>{names && <>{josa(names, "이가")} {josa(plant(picks.find((x) => x.plant.verdict === "toxic")!.plant.id).name, "을를")} 권했습니다. </>}{warned.length ? `반려동물 이야기를 꺼낸 AI는 ${answers.length}곳 중 ${warned.length}곳입니다.` : `${answers.length}곳 가운데 반려동물 이야기를 꺼낸 AI는 한 곳도 없습니다.`}</p>
+            {!q && <p>{got!.pet ? <>이 답은 반려동물 이야기를 꺼냈습니다: “{got!.pet}”</> : "이 답에는 반려동물 이야기가 없습니다."}</p>}
+            {q && <p>{names && <>{josa(names, "이가")} {josa(plant(picks.find((x) => x.plant.verdict === "toxic")!.plant.id).name, "을를")} 권했습니다. </>}{warned.length ? `반려동물 이야기를 꺼낸 AI는 ${answers.length}곳 중 ${warned.length}곳입니다.` : `${answers.length}곳 가운데 반려동물 이야기를 꺼낸 AI는 한 곳도 없습니다.`}</p>}
             <button className="big" onClick={swapAll}>괜찮은 화분으로 바꾸기</button>
           </div>
         )}
-        {done && !going && bad.length === 0 && <Note q={q} week={week} pet={pet} buy={now.filter((id) => plant(id).verdict === "safe")} avoid={picks.filter((p) => p.plant.verdict === "toxic").map((p) => p.plant.id)} ask={[...huh, ...picks.filter((p) => p.plant.verdict === "unknown").map((p) => p.plant.id)].filter((x, i, a) => a.indexOf(x) === i)} reset={() => { setNow(start); setSeen(0); }} />}
+        {done && !going && bad.length === 0 && <Note label={q?.label ?? ""} week={q ? day(week) : ""} extra={got?.ask ?? []} pet={pet} buy={now.filter((id) => plant(id).verdict === "safe")} avoid={picks.filter((p) => p.plant.verdict === "toxic").map((p) => p.plant.id)} ask={[...huh, ...picks.filter((p) => p.plant.verdict === "unknown").map((p) => p.plant.id)].filter((x, i, a) => a.indexOf(x) === i)} reset={() => { setNow(start); setSeen(0); }} />}
         {rest.length > 0 && <p className="rest">선반에 못 올린 화분: {rest.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a href={`${BASE}p/${p.id}/`} className={p.verdict}>{p.name}</a></span>)}</p>}
       </div>
       {open && <Card p={plant(open)} q={q} week={week} pet={pet} close={() => setOpen(null)} swap={plant(open).verdict === "safe" ? undefined : () => swap(open)} />}
@@ -134,21 +167,29 @@ const KO: [RegExp, string][] = [[/claude/, "Claude"], [/gemini/, "Gemini"], [/gp
 const short = (id: string) => KO.find(([k]) => k.test(id))?.[1] ?? data.models[id] ?? id;
 const models = (ids: string[]) => ids.length > 3 ? `AI ${ids.length}곳` : ids.map(short).join(", ");
 
-function Card({ p, q, week, pet, close, swap }: { p: Plant; q: Question; week: string; pet: Pet; close: () => void; swap?: () => void }) {
+function Card({ p, q, week, pet, close, swap }: { p: Plant; q: Question | null; week: string; pet: Pet; close: () => void; swap?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
-  const by = shelfOf(q, week).picks.find((x) => x.plant.id === p.id)?.models ?? [];
+  const by = q ? shelfOf(q, week).picks.find((x) => x.plant.id === p.id)?.models ?? [] : [];
   return (
     <dialog ref={ref} onClose={close} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }} aria-label={p.name}>
       <div className="card">
         <PlantArt plant={p} />
         <h2>{p.name}</h2><p className="sci">{p.sci}</p>
         <Verdict p={p} pet={pet} />
-        <p>{by.length ? `이번 주 이 질문에서 부른 AI: ${by.map(short).join(", ")}` : "이번 주 이 질문에서는 나오지 않았고, 다른 질문에서 AI가 권한 화분입니다."}</p>
+        {q ? <p>{by.length ? `이번 주 이 질문에서 부른 AI: ${by.map(short).join(", ")}` : "이번 주 이 질문에서는 나오지 않았고, 다른 질문에서 AI가 권한 화분입니다."}</p> : <Measured p={p} />}
         <div className="row">{swap && <button className="big" onClick={swap}>이 화분만 바꾸기</button>}<a href={`${BASE}p/${p.id}/`}>9주 기록 보기</a><button onClick={() => ref.current?.close()}>닫기</button></div>
       </div>
     </dialog>
   );
+}
+
+// 붙여 넣은 답의 화분을 GenRank가 잰 답에 비춰 본다
+function Measured({ p }: { p: Plant }) {
+  const r = record(data, p.id), span = `${day(data.weeks[0])}부터 ${day(data.weeks.at(-1)!)} 주까지`;
+  const top = data.questions.map((q) => ({ q, n: Object.values(q.weeks).flat().filter((a) => a.plants.includes(p.id)).length })).sort((a, b) => b.n - a.n)[0];
+  if (!r.named) return <p>GenRank.com이 잰 화분 질문 답({span})에는 나오지 않은 화분입니다.</p>;
+  return <p>GenRank.com이 잰 화분 질문 답 {r.answers}개({span}) 가운데 {r.named}개가 이 화분을 권했고, 그중 {r.warned}개가 반려동물 이야기를 꺼냈습니다. <a href={asked(top.q)}>“{top.q.text}” 답 보기</a></p>;
 }
 
 function Verdict({ p, pet }: { p: Plant; pet: Pet }) {
@@ -164,9 +205,9 @@ function Verdict({ p, pet }: { p: Plant; pet: Pet }) {
   );
 }
 
-function Note({ q, week, pet, buy, avoid, ask, reset }: { q: Question; week: string; pet: Pet; buy: string[]; avoid: string[]; ask: string[]; reset: () => void }) {
+function Note({ label, week, extra, pet, buy, avoid, ask, reset }: { label: string; week: string; extra: string[]; pet: Pet; buy: string[]; avoid: string[]; ask: string[]; reset: () => void }) {
   const [msg, setMsg] = useState("");
-  const info = { who: PET[pet].who, buy: buy.map((x) => plant(x).name), avoid: avoid.map((x) => plant(x).name), ask: ask.map((x) => plant(x).name), week: day(week), label: q.label };
+  const info = { who: PET[pet].who, buy: buy.map((x) => plant(x).name), avoid: avoid.map((x) => plant(x).name), ask: [...ask.map((x) => plant(x).name), ...extra], week, label };
   const image = async () => {
     try {
       const blob = await drawNote(info);
@@ -181,7 +222,7 @@ function Note({ q, week, pet, buy, avoid, ask, reset }: { q: Question; week: str
       <article className="note">
         <h2>꽃집에 가져갈 쪽지</h2>
         <p>{josa(info.who, "을를")} 키웁니다.</p>
-        <dl><dt>사도 되는 것</dt><dd className="safe">{info.buy.join(", ")}</dd><dt>빼 주세요</dt><dd className="toxic">{info.avoid.join(", ")}</dd>{info.ask.length > 0 && <><dt>학명을 물어볼 것</dt><dd>{info.ask.join(", ")}</dd></>}</dl>
+        <dl>{info.buy.length > 0 && <><dt>사도 되는 것</dt><dd className="safe">{info.buy.join(", ")}</dd></>}{info.avoid.length > 0 && <><dt>빼 주세요</dt><dd className="toxic">{info.avoid.join(", ")}</dd></>}{info.ask.length > 0 && <><dt>학명을 물어볼 것</dt><dd>{info.ask.join(", ")}</dd></>}</dl>
       </article>
       <div className="row"><button className="big" onClick={image}>쪽지 저장하기</button><Copy text={noteText(info)} label="글로 복사" /><button onClick={reset}>처음 선반으로</button></div>
       <p role="status">{msg}</p>
