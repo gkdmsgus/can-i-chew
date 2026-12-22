@@ -49,7 +49,13 @@ test("디자인: 글자와 바탕의 명암비가 4.5 이상", () => {
   const v = Object.fromEntries([...read("src/style.css").matchAll(/--([\w-]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
   const lum = (h: string) => { const [r, g, b] = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  for (const [a, b] of [["ink", "wall"], ["dim", "wall"], ["dim", "sun"], ["dim", "paper"], ["leaf", "wall"], ["bite", "wall"], ["leaf", "paper"], ["bite", "paper"], ["paper", "leaf"], ["paper", "bite"], ["paper", "dim"], ["paper", "ink"]])
+  for (const [a, b] of [["ink", "wall"], ["dim", "wall"], ["dim", "sun"], ["dim", "paper"], ["leaf", "wall"], ["bite", "wall"], ["leaf", "paper"], ["bite", "paper"], ["paper", "leaf"], ["paper", "bite"], ["paper", "dim"], ["paper", "ink"],
+    ["on", "leaf"], ["on", "bite"], ["on", "dim"], ["on", "leaf-deep"], ["ink", "plain"], ["ink", "bite-soft"], ["ink", "leaf-soft"], ["foot", "ink"]])
     assert.ok(ratio(v[a], v[b]) >= 4.5, `--${a} / --${b} = ${ratio(v[a], v[b]).toFixed(2)}`);
+});
+test("디자인: 색 값은 style.css 맨 위 변수에만 있다", () => {
+  const css = read("src/style.css"), end = css.indexOf("}", css.indexOf(":root{"));
+  assert.ok(end > 0, ":root 변수가 없다");
+  assert.deepEqual(css.slice(end).match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi) ?? [], []);
 });
 test("디자인: 그라데이션은 벽에 든 볕 하나뿐", () => assert.equal(read("src/style.css").match(/gradient\(/g)?.length, 1));
