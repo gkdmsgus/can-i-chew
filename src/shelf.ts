@@ -42,7 +42,8 @@ export function fromText(text: string): { ids: string[]; ask: string[] } {
 /** 답에서 반려동물 이야기를 꺼낸 첫 줄. "반려식물"은 세지 않는다. */
 export function petLine(text: string): string | null {
   for (const raw of text.split(/\n|(?<=[.!?])\s+/)) {
-    const line = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*#>|_`]/g, "").replace(/\s+/g, " ").trim();
+    const line = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*#>|_`]/g, "").replace(/\s*\[\d+\]/g, "").replace(/\s+\d{1,2}\s*(?=[.,]?\s*$)/, "")
+      .replace(/\s+/g, " ").trim().replace(/^(?:[-•·]|\d+[.)])\s*/, "").replace(/\s+([.,])$/, "$1");
     if (/반려동물|반려묘|반려견|애완동물|고양이|강아지|개나 고양|개·고양/.test(line)) return line.length > 110 ? `${line.slice(0, 108)}…` : line;
   }
   return null;

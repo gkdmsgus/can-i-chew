@@ -99,7 +99,7 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
   const [going, setGoing] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [keep, setKeep] = useState(false);         // 모르는 화분을 그대로 두고 쪽지로
-  const rest = picks.slice(ROW * 2).map((p) => p.plant);
+  const rest = picks.slice(ROW * 2).map((p) => p.plant).filter((p) => !now.includes(p.id));
   const kinds = pet === "both" ? (["cat", "dog"] as const) : [pet];
 
   useEffect(() => {
@@ -138,7 +138,7 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
               return (
                 <button key={id} className={`pot ${known ? p.verdict : ""}`} onClick={() => setOpen(id)} aria-label={`${p.name}${known ? `, ${VERDICT[p.verdict]}` : ""}`}>
                   <PlantArt plant={p} />
-                  <span className="tag"><b>{p.name}</b><i>{known ? VERDICT[p.verdict] : q ? `AI ${picks.find((x) => x.plant.id === id)?.models.length ?? 0}곳` : ""}</i></span>
+                  <span className="tag"><b>{p.name}</b><i>{known ? VERDICT[p.verdict] : q ? (n => n ? `AI ${n}곳` : "바꾼 화분")(picks.find((x) => x.plant.id === id)?.models.length ?? 0) : ""}</i></span>
                 </button>
               );
             })}
@@ -150,7 +150,7 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
         ))}
       </div>
       <div className="floor" ref={end}>
-        {seen === 0 && !going && <><div className="wait">{kinds.map((k) => <Animal key={k} kind={k} mood="walk" />)}</div><button className="big" onClick={() => setGoing(true)}>{PET[pet].who} 올려보내기</button><button className="write" onClick={write}>{q ? "AI에게 따로 받은 답 붙여 넣기" : "다른 답 넣기"}</button></>}
+        {seen === 0 && !going && <><button className="big" onClick={() => setGoing(true)}>{PET[pet].who} 올려보내기</button><button className="write" onClick={write}>{q ? "AI에게 따로 받은 답 붙여 넣기" : "다른 답 넣기"}</button></>}
         {going && <p className="say" aria-live="polite">{seen === 0 ? "올라가는 중" : `${plant(now[at]).name}: ${VERDICT[plant(now[at]).verdict]}`}</p>}
         {done && !going && (bad.length > 0 || (huh.length > 0 && !keep)) && (
           <div className="found" aria-live="polite">
@@ -363,7 +363,7 @@ function Remind({ mine }: { mine: string[] }) {
 
 function Ask({ q, pet }: { q: Question; pet: Pet }) {
   const text = askAgain(q, pet);
-  return <section className="again"><h2>AI에게 다시 물을 때는 이렇게</h2><blockquote>{text}</blockquote><Copy text={text} label="복사해서 붙여넣기" /></section>;
+  return <section className="again"><h2>AI에게 다시 물을 때는 이렇게</h2><blockquote>{text}</blockquote><Copy text={text} label="질문 복사하기" /></section>;
 }
 
 function PlantPage({ p, pet }: { p: Plant; pet: Pet }) {

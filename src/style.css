@@ -12,7 +12,7 @@ button{cursor:pointer;border:0;background:none;padding:10px 12px;min-height:44px
 .top{display:flex;justify-content:space-between;align-items:center;padding:8px var(--side)}
 .top a{padding:8px 0;min-height:44px;display:inline-flex;align-items:center}.logo{text-decoration:none;font-size:20px;color:var(--leaf)}
 .back{margin:0 var(--side) 6px;background:var(--paper);border-radius:14px;padding:12px 16px}.back p{margin:0}.back .src{margin-top:6px}
-main>h1{margin:0;padding:8px var(--side) 0;font-size:clamp(31px,8.400vw,54px);line-height:1.2;letter-spacing:-.02em}
+main>h1{margin:0;padding:8px var(--side) 0;font-size:clamp(31px,8.400vw,46px);line-height:1.2;letter-spacing:-.02em}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px var(--side) 0}
 .lede{margin:0;padding:6px var(--side) 0;color:var(--dim);font-size:15px;line-height:1.5}
 .pick span{margin-right:4px}
@@ -42,7 +42,7 @@ main>h1{margin:0;padding:8px var(--side) 0;font-size:clamp(31px,8.400vw,54px);li
 .walker[data-on]{opacity:1}
 .walker .animal{filter:drop-shadow(1.500px 0 0 var(--sun)) drop-shadow(-1.500px 0 0 var(--sun)) drop-shadow(0 -1.500px 0 var(--sun))}
 .animal{display:block;width:100%;height:auto;overflow:visible}
-.wait{display:none}
+
 .floor{scroll-margin-bottom:12px;padding:6px var(--side) 40px;text-align:center}
 .big{display:inline-block;background:var(--leaf);color:var(--on);font-weight:600;font-size:19px;line-height:1.25;padding:15px 26px 16px;border-radius:12px;text-decoration:none}
 .big:hover{background:var(--leaf-deep)}

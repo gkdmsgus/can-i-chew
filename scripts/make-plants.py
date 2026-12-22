@@ -7,17 +7,17 @@ FIC = "배탈, 피부 자극"
 S, G = "species", "genus"
 # id, 이름, 학명, ASPCA 쪽, 맞춘 수준, 증상, 그림, 다른 이름
 P = [
- ("snake-plant","산세베리아","Sansevieria trifasciata","snake-plant",S,"메스꺼움, 토함, 설사","sword",["산세비에리아","스네이크 플랜트","시어머니 혀"]),
+ ("snake-plant","산세베리아","Sansevieria trifasciata","snake-plant",S,"메스꺼움, 토함, 설사","sword",["산세비에리아","산세비에리","스네이크 플랜트","시어머니 혀"]),
  ("stuckyi","스투키","Sansevieria stuckyi","snake-plant",G,"메스꺼움, 토함, 설사","rod",["스투기"]),
  ("pothos","스킨답서스","Epipremnum aureum","golden-pothos",S,OX,"vine",["포토스","페토스","골든포토스"]),
- ("zz","금전수","Zamioculcas zamiifolia","NEWS",G,OX,"zz",["돈나무 (금전수)","ZZ플랜트"]),
+ ("zz","금전수","Zamioculcas zamiifolia","NEWS",G,OX,"zz",["돈나무 (금전수)","ZZ플랜트","자미오쿨카"]),
  ("rubber","인도고무나무","Ficus elastica","weeping-fig",G,FIC,"tree",["멜라니 (고무나무)","멜라니고무나무","멜라닌 고무나무","수채화고무나무"]),
  ("bengal","뱅갈고무나무","Ficus benghalensis","weeping-fig",G,FIC,"tree",["뱅골고무나무","벵갈고무나무"]),
  ("benjamin","벤자민고무나무","Ficus benjamina","fig",S,FIC,"tree",["벤자민"]),
  ("fiddle","떡갈고무나무","Ficus lyrata","weeping-fig",G,FIC,"tree",["떡갈나무","떡갈잎고무나무"]),
  ("ficus","고무나무","Ficus","weeping-fig",G,FIC,"tree",["고무나무류"]),
  ("monstera","몬스테라","Monstera deliciosa","swiss-cheese-plant",S,OX,"split",["몬스테라 델리시오사"]),
- ("peace-lily","스파티필름","Spathiphyllum","peace-lily",G,OX,"spathe",["스파티필룸","스파티필럼","스파트필름"]),
+ ("peace-lily","스파티필름","Spathiphyllum","peace-lily",G,OX,"spathe",["스파티필룸","스파티필럼","스파트필름","평화의 백합","평화백합"]),
  ("anthurium","안시리움","Anthurium","flamingo-flower",G,OX,"spathe",["안스리움","안수리움"]),
  ("alocasia","알로카시아","Alocasia","alocasia",G,OX,"split",[]),
  ("aglaonema","아글라오네마","Aglaonema","chinese-evergreen",G,OX,"tree",["스노우 사파이어 (아글라오네마 품종)"]),
@@ -51,7 +51,7 @@ P = [
  ("calathea","칼라데아","Calathea","calathea",G,"","tree",["칼라데아 오르비폴리아"]),
 ]
 U = [("cactus","선인장","Cactaceae","rod",[],"종류가 많아 이름만으로는 알 수 없습니다. 독이 없어도 가시에 다칠 수 있습니다."),("orchid","서양란","Orchidaceae","orchid",["하얀 서양란","동양란"],"호접란은 독성 없음으로 올라 있지만 다른 난은 종류를 알아야 합니다."),
- ("pilea","필레아페페","Pilea peperomioides","tree",["필레아 페페로미오이데스"],""),("manryang","만냥금","Ardisia","tree",[],""),("ravenala","여인초","Ravenala madagascariensis","banana",["여인초 (혹은 자이언트 극락조)","극락조화(여인초)"],"꽃집에서 극락조화와 이름이 섞여 쓰입니다. 극락조화는 해롭다고 나옵니다."),
+ ("pilea","필레아페페","Pilea peperomioides","tree",["필레아 페페로미오이데스","필레아 페페로미아"],""),("manryang","만냥금","Ardisia","tree",[],""),("ravenala","여인초","Ravenala madagascariensis","banana",["여인초 (혹은 자이언트 극락조)","극락조화(여인초)"],"꽃집에서 극락조화와 이름이 섞여 쓰입니다. 극락조화는 해롭다고 나옵니다."),
  ("olive","올리브 나무","Olea europaea","tree",["올리브나무","올리브"],""),("ardisia","산호수","Ardisia pusilla","tree",[],""),("crenata","백량금","Ardisia crenata","tree",[],""),
  ("nokbosu","녹보수","Radermachera sinica","tree",[],""),("happy","해피트리","Heteropanax fragrans","tree",[],""),("yuju","유주나무","Citrus","tree",[],"귤 종류입니다. ASPCA는 귤 종류 여럿을 해롭다고 적습니다."),
  ("goldcrest","율마","Cupressus macrocarpa","fern",[],""),("osmunda","고비","Osmunda japonica","fern",[],""),("selaginella","부처손","Selaginella tamariscina","fern",[],"")]

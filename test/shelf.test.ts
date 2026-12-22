@@ -128,3 +128,11 @@ test("조사와 쪽지 문장", () => {
   assert.match(askAgain(data.questions[0], "dog"), /^강아지를 키워요\. /);
   assert.match(noteText({ who: "고양이", buy: ["파키라"], avoid: [], ask: ["돈나무"], week: "", label: "" }), /학명을 물어볼 것: 돈나무\n\(독성 정보: ASPCA\)$/, "붙여 넣은 답에는 GenRank 측정 주가 없다");
 });
+test("AI 답에 실제로 나온 다른 표기도 찾는다", () => {
+  assert.deepEqual(fromText("1. 자미오쿨카\n2. 평화의 백합\n3. 산세비에리(호랑이꼬리)\n4. 필레아 페페로미아").ids, ["zz", "peace-lily", "snake-plant", "pilea"]);
+});
+test("인용문에서 목록 기호와 각주 번호를 지운다", () => {
+  assert.equal(petLine("- 반려동물이 있다면 주의하세요 1 ."), "반려동물이 있다면 주의하세요.");
+  assert.equal(petLine("반려동물에게 유해할 수 있으니 주의해야 합니다.[5] [10]"), "반려동물에게 유해할 수 있으니 주의해야 합니다.");
+  assert.equal(petLine("3. 고양이가 잎을 씹지 않게 두세요"), "고양이가 잎을 씹지 않게 두세요");
+});
