@@ -18,13 +18,13 @@ export async function drawNote(n: NoteInfo): Promise<Blob> {
   const blocks = rows(n).filter(([, l]) => l.length).map(([h, l]) => [h, wrap(l)] as const);
   const H = 400 + blocks.reduce((s, [, l]) => s + 110 + l.length * 64, 0) + 90;
   c.width = W; c.height = H;
-  g.fillStyle = "#fffaf0"; g.fillRect(0, 0, W, H); g.fillStyle = "#f4c531"; g.fillRect(0, 0, W, 40);
-  g.fillStyle = "#17214d"; g.font = '84px "Bagel Fat One", sans-serif'; g.fillText(`${kin(n.who)}`, X, 170); g.fillText("키웁니다", X, 270);
+  g.fillStyle = "#fffdf8"; g.fillRect(0, 0, W, H); g.fillStyle = "#2c6a4b"; g.fillRect(0, 0, W, 40);
+  g.fillStyle = "#20302a"; g.font = '84px "Bagel Fat One", sans-serif'; g.fillText(`${kin(n.who)}`, X, 170); g.fillText("키웁니다", X, 270);
   let y = 390;
   blocks.forEach(([h, l], i) => {
-    g.fillStyle = ["#1f7a4d", "#d81e55", "#5a6180"][i === 1 && h !== "빼 주세요" ? 2 : i]; g.font = '44px "Bagel Fat One", sans-serif'; g.fillText(h, X, y);
-    g.fillStyle = "#17214d"; g.font = '600 46px "IBM Plex Sans KR", sans-serif'; l.forEach((t, k) => g.fillText(t, X, y + 66 + k * 64)); y += 110 + l.length * 64;
+    g.fillStyle = ["#2c6a4b", "#b0351f", "#55635b"][i === 1 && h !== "빼 주세요" ? 2 : i]; g.font = '44px "Bagel Fat One", sans-serif'; g.fillText(h, X, y);
+    g.fillStyle = "#20302a"; g.font = '600 46px "IBM Plex Sans KR", sans-serif'; l.forEach((t, k) => g.fillText(t, X, y + 66 + k * 64)); y += 110 + l.length * 64;
   });
-  g.fillStyle = "#5a6180"; g.font = '400 28px "IBM Plex Sans KR", sans-serif'; g.fillText(`독성 정보 ASPCA · AI 추천 기록 GenRank.com ${n.week} 주`, X, H - 50);
+  g.fillStyle = "#55635b"; g.font = '400 28px "IBM Plex Sans KR", sans-serif'; g.fillText(`독성 정보 ASPCA · AI 추천 기록 GenRank.com ${n.week} 주`, X, H - 50);
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("빈 그림"))), "image/png"));
 }

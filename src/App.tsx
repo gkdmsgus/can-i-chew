@@ -42,7 +42,8 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
   return (
     <main>
       <Back />
-      <h1>AI가 골라 준 화분, <span className="who">{(["cat", "dog", "both"] as Pet[]).map((k) => <button key={k} aria-pressed={pet === k} onClick={() => pick(k)}>{k === "both" ? "둘 다" : PET[k].who}</button>)}</span>씹어도 되나요?</h1>
+      <h1>AI가 골라 준 화분, <br />{josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
+      <div className="pick" role="group" aria-label="우리 집에 사는 동물"><span>우리 집에는</span>{(["cat", "dog", "both"] as Pet[]).map((k) => <button key={k} aria-pressed={pet === k} onClick={() => pick(k)}>{k === "both" ? "둘 다" : PET[k].who}</button>)}</div>
       <nav className="asks" aria-label="AI에게 물은 말">
         {data.questions.map((x) => <a key={x.slug} href={`${BASE}q/${x.slug}/`} aria-current={x.slug === q.slug ? "true" : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); choose(x.slug); }}>{x.label}</a>)}
       </nav>
@@ -100,7 +101,7 @@ function Scene({ q, pet }: { q: Question; pet: Pet }) {
               return (
                 <button key={id} className={`pot ${known ? p.verdict : ""}`} onClick={() => setOpen(id)} aria-label={`${p.name}${known ? `, ${VERDICT[p.verdict]}` : ""}`}>
                   <PlantArt plant={p} />
-                  <span className="tag"><b>{p.name}</b>{known ? VERDICT[p.verdict] : `AI ${picks.find((x) => x.plant.id === id)?.models.length ?? 0}곳`}</span>
+                  <span className="tag"><b>{p.name}</b><i>{known ? VERDICT[p.verdict] : `AI ${picks.find((x) => x.plant.id === id)?.models.length ?? 0}곳`}</i></span>
                 </button>
               );
             })}
@@ -212,15 +213,21 @@ function Mine({ pet }: { pet: Pet }) {
   const [mine, setMine] = useState<string[]>([]);
   useEffect(() => setMine(load<string[]>("mine", []).filter((id) => plants.some((p) => p.id === id))), []);
   const flip = (id: string) => setMine((had) => { const next = had.includes(id) ? had.filter((x) => x !== id) : [...had, id]; save("mine", next); return next; });
+  const [find, setFind] = useState("");
+  const [all, setAll] = useState(false);
   const order = useMemo(() => [...plants].sort((a, b) => record(data, b.id).named - record(data, a.id).named), []);
   const of = (v: Plant["verdict"]) => mine.map(plant).filter((p) => p.verdict === v);
+  const key = find.replace(/\s/g, "");
+  const shown = key ? order.filter((p) => [p.name, ...p.alt].some((n) => n.replace(/\s/g, "").includes(key))) : order.filter((p, i) => all || i < 14 || mine.includes(p.id));
   const cur = data.weeks.at(-1)!;
   const fresh = useMemo(() => newSince(data, data.weeks.at(-2)!), []);
   return (
     <section className="mine" id="mine">
       <h2>우리 집에 이미 있는 화분</h2>
       <p>있는 것을 누르세요. 이 기기에만 저장됩니다.</p>
-      <div className="chips">{order.map((p) => <button key={p.id} aria-pressed={mine.includes(p.id)} className={mine.includes(p.id) ? p.verdict : ""} onClick={() => flip(p.id)}>{p.name}</button>)}</div>
+      <input className="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="화분 이름 찾기" aria-label="화분 이름 찾기" />
+      <div className="chips">{shown.map((p) => <button key={p.id} aria-pressed={mine.includes(p.id)} className={mine.includes(p.id) ? p.verdict : ""} onClick={() => flip(p.id)}>{p.name}</button>)}{!find && <button className="more" onClick={() => setAll(!all)}>{all ? "줄여서 보기" : `나머지 ${order.length - shown.length}가지`}</button>}</div>
+      {find && shown.length === 0 && <p>표에 없는 화분입니다. 학명을 알면 <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA 목록</a>에서 찾아보세요.</p>}
       {mine.length > 0 && (
         <div className="move" aria-live="polite">
           {of("toxic").length > 0 && <><h3>{josa(PET[pet].who, "이가")} 못 가는 곳으로 옮길 것</h3><ul>{of("toxic").map((p) => <li key={p.id}><a href={`${BASE}p/${p.id}/`}>{p.name}</a>: 씹으면 {p.sign}. {thisWeek(data, p.id, cur).named > 0 && <small>이번 주에 권한 답 {thisWeek(data, p.id, cur).named}개, 그중 반려동물 이야기를 한 답 {thisWeek(data, p.id, cur).warned}개</small>}</li>)}</ul></>}

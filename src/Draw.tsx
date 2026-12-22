@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { Plant } from "./shelf";
 
-const G = ["#1f7a4d", "#2f9a5f", "#145c3a", "#5bb36f"];
+const G = ["#347a52", "#4c9866", "#255c40", "#79b583"];
 const Leaf = ({ x, y, l, w, a, c, children }: { x: number; y: number; l: number; w: number; a: number; c: string; children?: ReactNode }) => (
-  <g transform={`translate(${x} ${y}) rotate(${a})`}><path d={`M0 0C${w} ${-l * 0.25} ${w * 0.8} ${-l * 0.8} 0 ${-l}C${-w * 0.8} ${-l * 0.8} ${-w} ${-l * 0.25} 0 0Z`} fill={c} />{children}</g>
+  <g transform={`translate(${x} ${y}) rotate(${a})`}><path d={`M0 0C${w} ${-l * 0.25} ${w * 0.8} ${-l * 0.8} 0 ${-l}C${-w * 0.8} ${-l * 0.8} ${-w} ${-l * 0.25} 0 0Z`} fill={c} stroke={c === "#fff" ? "#7d8a83" : undefined} strokeWidth="1.2" />{children}</g>
 );
 const Heart = ({ x, y, s, a, c }: { x: number; y: number; s: number; a: number; c: string }) => (
   <path transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} d="M0 0C-7-8-13-1-10 6-7 13-2 16 0 20 2 16 7 13 10 6 13-1 7-8 0 0Z" fill={c} />
@@ -43,29 +43,43 @@ const shapes: Record<string, () => ReactNode> = {
   braid: () => <><path d="M45 92C58 80 42 70 55 58 44 50 52 46 50 42M55 92C42 80 58 70 45 58 56 50 48 46 50 42" stroke="#9a6a3c" strokeWidth="5" fill="none" strokeLinecap="round" />
     {[[50, 42, 0], [32, 34, -40], [68, 34, 40]].map(([x, y, b], j) => <g key={j}><path d={`M50 44L${x} ${y}`} stroke={G[2]} strokeWidth="2.4" />{[-76, -38, 0, 38, 76].map((a, i) => <Leaf key={a} x={x} y={y} l={25} w={7} a={a + b} c={G[(i + j) % 2]} />)}</g>)}</>,
   orchid: () => <>{[[-64, 38, 0], [62, 38, 1], [-30, 30, 2]].map(([a, l, c], i) => <Leaf key={i} x={50} y={92} l={l} w={10} a={a} c={G[c]} />)}<path d="M50 92C48 60 44 30 62 20 76 13 84 24 88 34" stroke={G[2]} strokeWidth="2.600" fill="none" />
-    {[[50, 42], [54, 24], [70, 16], [84, 26], [90, 42]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-6" rx="4.6" ry="6.4" fill="#fff" stroke="#17214d" strokeWidth=".6" transform={`rotate(${a})`} />)}<circle r="3" fill="#ff4f7b" /></g>)}</>,
+    {[[50, 42], [54, 24], [70, 16], [84, 26], [90, 42]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-6" rx="4.6" ry="6.4" fill="#fff" stroke="#7d8a83" strokeWidth=".6" transform={`rotate(${a})`} />)}<circle r="3" fill="#e0707f" /></g>)}</>,
   fern: () => [-84, 82, -58, 56, -34, 32, -12, 12].map((a, i) => <path key={a} d={`M50 92C${50 + a * 0.12} ${58 - (i % 3) * 5} ${50 + a * 0.35} ${34 + Math.abs(a) * 0.12} ${50 + a * 0.56} ${26 + Math.abs(a) * 0.62}`} stroke={G[i % 3]} strokeWidth="6.500" strokeLinecap="round" fill="none" />),
 };
 
-const POTS = ["#ff8fab", "#e8562a", "#fffaf0", "#3b7fc4"];
+const POTS = ["#c9704a", "#fffdf8", "#8f9f97", "#dba679"];
+const EDGE = "#20302a";
+// 같은 나무꼴이라도 잎의 크기와 빛깔을 실제 식물에 가깝게 달리한다
+const TREE: Record<string, { c: string[]; w: number; l: number; vein: string; small?: boolean }> = {
+  rubber: { c: ["#234a3a", "#2f5c46", "#5b3a35"], w: 1.15, l: 1.05, vein: "#7d9c86" }, bengal: { c: ["#4f9a5d", "#66ad6c", "#3f854f"], w: 1.05, l: 1, vein: "#e3eec0" },
+  fiddle: { c: ["#3d7f45", "#52934f", "#2f6b3c"], w: 1.55, l: 1.12, vein: "#c4dba0" }, benjamin: { c: ["#3f8a55", "#5aa268", "#2f7046"], w: .8, l: .7, vein: "#5aa268", small: true },
+  aglaonema: { c: ["#6d9c78", "#c9797c", "#4e8260"], w: 1.2, l: 1.1, vein: "#f0d9cf" }, peperomia: { c: ["#4c8a5a", "#6aa56d", "#3a7549"], w: 1.4, l: .7, vein: "#4c8a5a" },
+};
+function Tree({ c, w, l, vein, small }: { c: string[]; w: number; l: number; vein: string; small?: boolean }) {
+  const spots = small
+    ? [[30, 44], [38, 32], [50, 26], [62, 32], [70, 44], [42, 46], [58, 46], [50, 40], [34, 56], [66, 56]].flatMap(([x, y], i) => [[x, y, -50 + i * 11, i], [x, y, 40 + i * 9, i + 1], [x, y, 150 - i * 13, i + 2]])
+    : [[36, 54, -62, 0], [36, 52, -14, 1], [66, 48, 62, 1], [66, 48, 16, 0], [50, 42, -34, 2], [50, 42, 36, 0], [50, 40, 0, 1], [50, 72, 70, 2], [50, 76, -72, 1]];
+  return <><path d="M50 92V34M50 66L36 50M50 58L66 44" stroke="#8a5f3f" strokeWidth={small ? 3 : 4} fill="none" strokeLinecap="round" />{spots.map(([x, y, a, k], i) => <Leaf key={i} x={x} y={y} l={(small ? 18 : 27) * l} w={(small ? 7 : 11) * w} a={a} c={c[k % 3]}>{!small && <path d={`M0-2V${-25 * l}`} stroke={vein} strokeWidth="1.3" />}</Leaf>)}</>;
+}
+
 export function PlantArt({ plant }: { plant: Plant }) {
   const pot = POTS[[...plant.id].reduce((n, c) => n + c.charCodeAt(0), 0) % POTS.length];
-  const p = <g><path d="M30 88H70L65 120H35Z" fill={pot} stroke="#17214d" strokeWidth="1.5" /><rect x="27" y="84" width="46" height="9" rx="2" fill={pot} stroke="#17214d" strokeWidth="1.5" /></g>;
-  const art = (shapes[plant.shape] ?? shapes.tree)();
+  const p = <g><path d="M30 88H70L65 120H35Z" fill={pot} stroke={EDGE} strokeWidth="1.2" /><rect x="27" y="84" width="46" height="9" rx="2" fill={pot} stroke={EDGE} strokeWidth="1.2" /></g>;
+  const art = plant.id === "clivia" ? <>{[[-42, 50, 0], [40, 52, 1], [-24, 60, 1], [22, 58, 2]].map(([a, l, c]) => <Leaf key={a} x={50} y={92} l={l} w={9} a={a} c={G[c]} />)}<path d="M50 90V34" stroke="#5bb36f" strokeWidth="4" />{[-52, -18, 18, 52].map((a) => <Leaf key={a} x={50} y={36} l={20} w={7} a={a} c="#e9813b" />)}</> : TREE[plant.id] ? <Tree {...TREE[plant.id]} /> : (shapes[plant.shape] ?? shapes.tree)();
   return <svg viewBox="0 0 100 122" aria-hidden="true" className="art">{plant.shape === "vine" ? <>{p}{art}</> : <>{art}{p}</>}</svg>;
 }
 
 export function Animal({ kind, mood }: { kind: "cat" | "dog"; mood: "walk" | "yuck" | "ok" | "huh" }) {
-  const ink = kind === "cat" ? "#17214d" : "#8a4b22";
-  const eye = mood === "yuck" ? <path d="M78 27l6 4-6 4M94 27l-6 4 6 4" stroke="#fffaf0" strokeWidth="2" fill="none" /> : mood === "ok" ? <path d="M77 32q3.500-5 7 0M89 32q3.500-5 7 0" stroke="#fffaf0" strokeWidth="2" fill="none" /> : <><circle cx="81" cy="30" r="3.4" fill="#fffaf0" /><circle cx="93" cy="30" r="3.4" fill="#fffaf0" /><circle cx={mood === "huh" ? 81 : 82.4} cy={mood === "huh" ? 28.600 : 30.500} r="1.700" fill="#17214d" /><circle cx={mood === "huh" ? 93 : 94.4} cy={mood === "huh" ? 28.600 : 30.500} r="1.700" fill="#17214d" /></>;
+  const ink = kind === "cat" ? "#262a2b" : "#a5693c";
+  const eye = mood === "yuck" ? <path d="M78 27l6 4-6 4M94 27l-6 4 6 4" stroke="#fffdf8" strokeWidth="2" fill="none" /> : mood === "ok" ? <path d="M77 32q3.500-5 7 0M89 32q3.500-5 7 0" stroke="#fffdf8" strokeWidth="2" fill="none" /> : <><circle cx="81" cy="30" r="3.4" fill="#fffdf8" /><circle cx="93" cy="30" r="3.4" fill="#fffdf8" /><circle cx={mood === "huh" ? 81 : 82.4} cy={mood === "huh" ? 28.600 : 30.500} r="1.700" fill="#262a2b" /><circle cx={mood === "huh" ? 93 : 94.4} cy={mood === "huh" ? 28.600 : 30.500} r="1.700" fill="#262a2b" /></>;
   return (
     <svg viewBox="0 0 116 82" aria-hidden="true" className={`animal ${mood}`}>
       {kind === "cat" ? <path className="tail" d="M22 50C2 46 4 24 14 12" stroke={ink} strokeWidth="7" strokeLinecap="round" fill="none" /> : <path className="tail" d="M22 46C10 42 8 34 10 26" stroke={ink} strokeWidth="8" strokeLinecap="round" fill="none" />}
       <g className="legs" stroke={ink} strokeWidth="8" strokeLinecap="round"><path className="l1" d="M28 56V76" /><path className="l2" d="M40 58V76" /><path className="l3" d="M64 58V76" /><path className="l4" d="M75 56V76" /></g>
       <rect x="18" y="36" width="64" height="28" rx="14" fill={ink} />
-      {kind === "cat" ? <path d="M70 32V8L80 16H94L104 8V32C104 44 96 48 87 48S70 44 70 32Z" fill={ink} /> : <><path d="M70 30C70 16 78 12 87 12S104 16 104 30 97 48 87 48 70 44 70 30Z" fill={ink} /><path d="M73 14C62 14 62 34 68 38 74 34 76 24 76 16ZM101 14C112 14 112 34 106 38 100 34 98 24 98 16Z" fill="#5f3113" /></>}
-      {eye}<path d="M85 37h5l-2.500 3z" fill="#ff4f7b" />
-      {mood === "yuck" && <path d="M85 42q2.500 9 5.500 0z" fill="#ff4f7b" />}
+      {kind === "cat" ? <path d="M70 32V8L80 16H94L104 8V32C104 44 96 48 87 48S70 44 70 32Z" fill={ink} /> : <><path d="M70 30C70 16 78 12 87 12S104 16 104 30 97 48 87 48 70 44 70 30Z" fill={ink} /><path d="M73 14C62 14 62 34 68 38 74 34 76 24 76 16ZM101 14C112 14 112 34 106 38 100 34 98 24 98 16Z" fill="#7a4a28" /></>}
+      {eye}<path d="M85 37h5l-2.500 3z" fill="#e0707f" />
+      {mood === "yuck" && <path d="M85 42q2.500 9 5.500 0z" fill="#e0707f" />}
     </svg>
   );
 }
