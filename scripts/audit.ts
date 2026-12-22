@@ -31,6 +31,17 @@ for (const p of pages) {
     if (!existsSync(f.endsWith("/") ? `${f}index.html` : f)) no(`끊긴 링크 ${h}`);
   }
 }
+// 없는 주소에 나오는 쪽: 검색에 올리지 않고, 무엇이 없는지 말하고, 화분을 찾을 수 있다
+const gone = existsSync("dist/404.html") ? readFileSync("dist/404.html", "utf8") : "";
+if (!gone) bad.push("dist/404.html 없음");
+else {
+  if (!/name="robots" content="noindex"/.test(gone)) bad.push("404.html: 검색을 막지 않음");
+  if (!/찾는 쪽이 없습니다/.test(gone) || !/aria-label="화분 이름 찾기"/.test(gone) || (gone.match(/href="\/can-i-chew\/p\//g)?.length ?? 0) < 10) bad.push("404.html: 안내나 화분 찾기 없음");
+  for (const [, h] of gone.matchAll(/(?:href|src)="(\/can-i-chew\/[^"#?]*)/g)) {
+    const f = `dist/${decodeURIComponent(h.slice(BASE.length))}`;
+    if (!existsSync(f.endsWith("/") ? `${f}index.html` : f)) bad.push(`404.html: 끊긴 링크 ${h}`);
+  }
+}
 if (pages.length < 50) bad.push(`페이지가 ${pages.length}개뿐`);
 const map = readFileSync("dist/sitemap.xml", "utf8").match(/<loc>/g)?.length ?? 0;
 if (map !== pages.length) bad.push(`사이트맵 ${map}개, 페이지 ${pages.length}개`);

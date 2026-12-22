@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { askAgain, fromText, idOf, josa, latest, newSince, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, type Question, type Shelf } from "../src/shelf.ts";
 import { noteText } from "../src/note.ts";
-import { ics, nextLook } from "../src/calendar.ts";
+import { ics, late, nextLook, upcoming } from "../src/calendar.ts";
 
 const data = JSON.parse(readFileSync("src/data/shelf.json", "utf8")) as Shelf;
 
@@ -109,6 +109,18 @@ test("달력 알림은 다음 주 월요일 저녁 8시", () => {
   assert.equal(d.toISOString(), "2026-12-28T11:00:00.000Z"); assert.equal(d.getUTCDay(), 1);
   const f = ics("2026-12-20", ["금전수", "파키라"], "https://example.com/");
   assert.match(f, /DTSTART:20261228T110000Z\r\n/); assert.match(f, /금전수\\, 파키라\\n/); assert.ok(!/[^\r]\n/.test(f));
+});
+test("새 답이 올라올 날을 하루 넘겨야 늦었다고 한다", () => {
+  const at = (s: string) => new Date(s);
+  assert.equal(late("2026-12-20", at("2026-12-22T00:00:00Z")), 0, "그 주 화요일");
+  assert.equal(late("2026-12-20", at("2026-12-28T11:00:00Z")), 0, "답 오는 월요일 저녁 8시");
+  assert.equal(late("2026-12-20", at("2026-12-29T10:59:00Z")), 0, "하루가 안 됨");
+  assert.equal(late("2026-12-20", at("2026-12-29T11:00:00Z")), 1);
+  assert.equal(late("2026-12-20", at("2027-01-05T12:00:00Z")), 8);
+  assert.equal(upcoming("2026-12-20", at("2026-12-22T00:00:00Z")).toISOString(), "2026-12-28T11:00:00.000Z");
+  assert.equal(upcoming("2026-12-20", at("2026-12-28T11:00:00Z")).toISOString(), "2027-01-04T11:00:00.000Z", "지난 날로 알림을 걸지 않는다");
+  assert.equal(upcoming("2026-12-20", at("2027-01-05T12:00:00Z")).toISOString(), "2027-01-11T11:00:00.000Z");
+  assert.match(ics("2026-12-20", [], "https://example.com/", upcoming("2026-12-20", at("2027-01-05T12:00:00Z"))), /DTSTART:20270111T110000Z\r\nDTEND:20270111T111000Z/);
 });
 test("조사와 쪽지 문장", () => {
   assert.equal(josa("고양이", "이가"), "고양이가"); assert.equal(josa("AI 6곳", "이가"), "AI 6곳이"); assert.equal(josa("호접란", "을를"), "호접란을");

@@ -6,6 +6,8 @@ import { createServer } from "vite";
 import type { Page } from "../src/App.tsx";
 import { latest, plants, record, shelfOf, type Shelf } from "../src/shelf.ts";
 
+const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
+
 const BASE = "/can-i-chew/";
 const SITE = `https://gkdmsgus.github.io${BASE}`;
 const data = JSON.parse(readFileSync("src/data/shelf.json", "utf8")) as Shelf;
@@ -38,12 +40,12 @@ function write(path: string, page: Page, title: string, description: string, ima
   urls.push(url);
 }
 
-write("", { kind: "home" }, "씹어도 되나요: AI가 권한 화분, 고양이에게 괜찮을까", "반려동물과 사는 집에서 꽃집 가기 전에 봅니다. AI에게 화분을 물으면 고양이에게 해로운 화분이 섞여 나옵니다. 이번 주 답을 ASPCA 독성 목록과 맞춰 보고, 괜찮은 화분으로 바꿔 꽃집 쪽지를 만듭니다. 출처: GenRank.com", "home");
+write("", { kind: "home" }, "씹어도 되나요: AI가 권한 화분, 고양이에게 괜찮을까", `반려동물과 사는 집에서 꽃집 가기 전에 봅니다. AI에게 화분을 물으면 고양이에게 해로운 화분이 섞여 나옵니다. ${day(data.weeks.at(-1)!)} 주 답을 ASPCA 독성 목록과 맞춰 보고, 괜찮은 화분으로 바꿔 꽃집 쪽지를 만듭니다. 출처: GenRank.com`, "home");
 for (const q of data.questions) {
   const { picks, answers, warned } = shelfOf(q, latest(data, q));
   const bad = picks.filter((p) => p.plant.verdict === "toxic");
   write(`q/${q.slug}/`, { kind: "q", id: q.slug }, `“${q.text}” AI가 권한 화분, 고양이에게 괜찮을까 | 씹어도 되나요`,
-    `이번 주 AI ${answers.length}곳이 권한 화분 ${picks.length}가지 중 ${bad.length}가지가 고양이와 강아지에게 해롭습니다. 반려동물 이야기를 꺼낸 AI는 ${warned.length}곳입니다. 출처: GenRank.com, ASPCA`, q.slug);
+    `${day(latest(data, q))} 주 AI ${answers.length}곳이 권한 화분 ${picks.length}가지 중 ${bad.length}가지가 고양이와 강아지에게 해롭습니다. 반려동물 이야기를 꺼낸 AI는 ${warned.length}곳입니다. 출처: GenRank.com, ASPCA`, q.slug);
 }
 const SAY = { toxic: "해롭습니다", safe: "독성 없는 식물로 올라 있습니다", unknown: "확인하지 못했습니다" };
 for (const p of plants) {
@@ -51,6 +53,10 @@ for (const p of plants) {
   write(`p/${p.id}/`, { kind: "p", id: p.id }, `${p.name} 고양이, 강아지가 씹어도 되나요 | 씹어도 되나요`,
     `${p.name}(${p.sci}): ${SAY[p.verdict]}.${p.sign ? ` ${p.sign}.` : ""}${r.named ? ` 최근 9주 AI 답 ${r.answers}개 중 ${r.named}개가 이 화분을 권했습니다.` : ""} 출처: ${p.ref ? "ASPCA, " : ""}GenRank.com`, p.verdict);
 }
+// 없는 주소에 GitHub Pages가 보내는 쪽. 검색에는 올리지 않는다
+const gone = renderToString(createElement(App, { page: { kind: "none" } }));
+writeFileSync("dist/404.html", shell.replace(/<!--head-->[\s\S]*<!--\/head-->/, () => `<title>찾는 쪽이 없습니다 | 씹어도 되나요</title>\n    <meta name="robots" content="noindex" />`).replace('<div id="root"></div>', () => `<div id="root">${gone}</div>`));
+
 writeFileSync("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 await vite.close();
 console.log(`페이지 ${urls.length}개`);

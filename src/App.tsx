@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import shelfJson from "./data/shelf.json" with { type: "json" };
-import { ics, nextLook } from "./calendar";
+import { ics, late, upcoming } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
 import { drawNote, noteText } from "./note";
 import { askAgain, fromText, josa, latest, newSince, PET, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, type Pet, type Plant, type Question, type Shelf } from "./shelf";
@@ -15,17 +15,18 @@ const asked = (q: Question) => `https://www.genrank.com/ko-kr/q/${q.slug}`;
 const load = <T,>(k: string, or: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "") as T; } catch { return or; } };
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 브라우저에서는 이번에만 쓴다 */ } };
 
-export type Page = { kind: "home" } | { kind: "q"; id: string } | { kind: "p"; id: string };
+export type Page = { kind: "home" } | { kind: "q"; id: string } | { kind: "p"; id: string } | { kind: "none" };
 
 export default function App({ page }: { page: Page }) {
   const [pet, setPet] = useState<Pet>("cat");
   useEffect(() => setPet(load<Pet>("pet", "cat")), []);
   const pick = (p: Pet) => { setPet(p); save("pet", p); };
   const single = page.kind === "p" ? plants.find((p) => p.id === page.id) : undefined;
+  const gone = page.kind === "none" || (page.kind === "p" && !single) || (page.kind === "q" && !data.questions.some((q) => q.slug === page.id));
   return (
     <>
       <header className="top"><a href={BASE} className="logo">씹어도 되나요</a><a href={`${BASE}#mine`}>우리 집 화분</a></header>
-      {single ? <PlantPage p={single} pet={pet} /> : <Home pet={pet} pick={pick} first={page.kind === "q" ? page.id : undefined} />}
+      {gone ? <Gone /> : single ? <PlantPage p={single} pet={pet} /> : <Home pet={pet} pick={pick} first={page.kind === "q" ? page.id : undefined} />}
       <footer>
         <p>AI 답변 기록 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. 독성 정보 출처: <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA</a>(미국 동물학대방지협회).</p>
         <p>“괜찮아요”는 독성 없는 식물 목록에 있다는 뜻입니다. 독이 없는 풀도 많이 먹으면 토할 수 있습니다. 이미 먹었다면 증상을 기다리지 말고 동물병원에 전화하세요.</p>
@@ -45,6 +46,7 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
   useEffect(() => { const back = () => { setMode("q"); setSlug(location.pathname.match(/\/q\/([^/]+)/)?.[1] ?? data.questions[0].slug); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
   return (
     <main>
+      <Late />
       <Back />
       <h1>AI가 골라 준 화분, <br />{josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
       <p className="lede">반려동물과 사는 집, 꽃집 가기 전에 확인하세요</p>
@@ -280,12 +282,12 @@ function Mine({ pet }: { pet: Pet }) {
       {find && shown.length === 0 && <p>표에 없는 화분입니다. 학명을 알면 <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA 목록</a>에서 찾아보세요.</p>}
       {mine.length > 0 && (
         <div className="move" aria-live="polite">
-          {of("toxic").length > 0 && <><h3>{josa(PET[pet].who, "이가")} 못 가는 곳으로 옮길 것</h3><ul>{of("toxic").map((p) => <li key={p.id}><a href={`${BASE}p/${p.id}/`}>{p.name}</a>: 씹으면 {p.sign}. {thisWeek(data, p.id, cur).named > 0 && <small>이번 주에 권한 답 {thisWeek(data, p.id, cur).named}개, 그중 반려동물 이야기를 한 답 {thisWeek(data, p.id, cur).warned}개</small>}</li>)}</ul></>}
+          {of("toxic").length > 0 && <><h3>{josa(PET[pet].who, "이가")} 못 가는 곳으로 옮길 것</h3><ul>{of("toxic").map((p) => <li key={p.id}><a href={`${BASE}p/${p.id}/`}>{p.name}</a>: 씹으면 {p.sign}. {thisWeek(data, p.id, cur).named > 0 && <small>{day(cur)} 주에 권한 답 {thisWeek(data, p.id, cur).named}개, 그중 반려동물 이야기를 한 답 {thisWeek(data, p.id, cur).warned}개</small>}</li>)}</ul></>}
           {of("unknown").length > 0 && <><h3>아직 모르는 것</h3><p>{of("unknown").map((p) => p.name).join(", ")}</p></>}
           {of("safe").length > 0 && <><h3>그대로 둬도 되는 것</h3><p>{of("safe").map((p) => p.name).join(", ")}</p></>}
         </div>
       )}
-      {fresh.length > 0 && <p className="fresh"><b>이번 주에 새로 불린 화분</b> {fresh.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></span>)}</p>}
+      {fresh.length > 0 && <p className="fresh"><b>{day(cur)} 주에 새로 불린 화분</b> {fresh.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></span>)}</p>}
       <Measure week={cur} />
       <Remind mine={mine} />
     </section>
@@ -295,6 +297,33 @@ function Mine({ pet }: { pet: Pet }) {
 // 여러 질문에 걸친 숫자 옆에 다는 출처: 어느 주에 잰 것인지와 질문마다의 GenRank 링크
 function Measure({ week }: { week: string }) {
   return <p className="src">{day(week)} 주 측정, GenRank.com 질문 {data.questions.map((q, i) => <span key={q.slug}>{i > 0 && ", "}<a href={asked(q)}>{q.label}</a></span>)}</p>;
+}
+
+// 새 답이 올라올 날을 하루 넘기면, 지금 보이는 답이 어느 주의 것인지 맨 위에서 알린다
+function Late() {
+  const cur = data.weeks.at(-1)!;
+  const [days, setDays] = useState(0);
+  useEffect(() => setDays(late(cur, new Date())), [cur]);
+  if (!days) return null;
+  return <aside className="back late" role="status"><b>새 답이 늦어지고 있습니다.</b><p>지금 보이는 것은 {day(cur)} 주에 잰 답입니다. 다음 답은 올라올 날에서 {days}일이 지났습니다.</p></aside>;
+}
+
+// 없는 주소: 무엇이 없는지 말하고, 화분을 바로 찾게 한다
+function Gone() {
+  const [find, setFind] = useState("");
+  const key = find.replace(/\s/g, "");
+  const order = useMemo(() => [...plants].sort((a, b) => record(data, b.id).named - record(data, a.id).named), []);
+  const shown = key ? order.filter((p) => [p.name, ...p.alt].some((n) => n.replace(/\s/g, "").includes(key))) : order.slice(0, 12);
+  return (
+    <main className="gone">
+      <h1>찾는 쪽이 없습니다</h1>
+      <p>주소가 바뀌었거나 잘못 적혔을 수 있습니다. 화분 이름으로 찾아보세요.</p>
+      <input className="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="화분 이름 찾기" aria-label="화분 이름 찾기" />
+      {shown.length > 0 ? <ul className="chips">{shown.map((p) => <li key={p.id}><a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></li>)}</ul>
+        : <p>표에 없는 화분입니다. 학명을 알면 <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA 목록</a>에서 찾아보세요.</p>}
+      <p><a className="big" href={BASE}>AI가 권한 화분 보기</a></p>
+    </main>
+  );
 }
 
 // 지난번에 온 뒤로 새 답이 올라왔으면 맨 위에서 먼저 알린다
@@ -321,9 +350,11 @@ function Back() {
 
 function Remind({ mine }: { mine: string[] }) {
   const [ok, setOk] = useState(false);
-  const week = data.weeks.at(-1)!, at = nextLook(week);
+  const week = data.weeks.at(-1)!;
+  const [at, setAt] = useState(() => upcoming(week, new Date(0)));
+  useEffect(() => setAt(upcoming(week, new Date())), [week]); // 답이 늦어져도 지나간 날이 아니라 다음 월요일
   const put = () => {
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(week, mine.map((id) => plant(id).name), location.origin + BASE)], { type: "text/calendar" })), download: "can-i-chew.ics" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(week, mine.map((id) => plant(id).name), location.origin + BASE, at)], { type: "text/calendar" })), download: "can-i-chew.ics" });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); setOk(true);
   };
   return <p className="remind"><button className="big" onClick={put}>다음 답 나오는 날 달력에 넣기</button><span role="status">{ok ? "파일을 열면 달력에 들어갑니다." : `${day(at.toISOString().slice(0, 10))} 월요일 저녁 8시`}</span></p>;
@@ -352,7 +383,7 @@ function PlantPage({ p, pet }: { p: Plant; pet: Pet }) {
         {lines.length > 0 && <><h3>AI가 이렇게 말한 적이 있습니다</h3><ul className="quotes">{lines.map(({ q, w, a }, i) => <li key={i}><q>{a.pet}</q> {short(a.model)}, {day(w)} 주, <a href={asked(q)}>“{q.text}” 답 보기</a></li>)}</ul></>}
       </section>
       {p.verdict !== "safe" && <section><h2>대신 놓을 수 있는 화분</h2><div className="instead">{instead.map((x) => <a key={x.id} href={`${BASE}p/${x.id}/`}><PlantArt plant={x} />{x.name}</a>)}</div></section>}
-      <p><a className="big" href={BASE}>AI가 이번 주에 권한 화분 보기</a></p>
+      <p><a className="big" href={BASE}>AI가 권한 화분 보기</a></p>
     </main>
   );
 }
