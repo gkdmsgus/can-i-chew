@@ -1,5 +1,5 @@
 /* 볕 드는 방의 선반. 색은 화분과 고양이가 가져가고, 벽과 글은 조용히 둔다. */
-:root{--wall:#e4ece1;--sun:#f0f5ec;--ink:#20302a;--dim:#55635b;--leaf:#2c6a4b;--bite:#b0351f;--paper:#fffdf8;--wood:#b88557;--wood-dark:#8f6238;--line:#c4cfc0;--on:#ffffff;--leaf-deep:#235640;--edge:#87958c;--shade:#20302aa8;--plain:#e9ece8;--bite-soft:#f8e2da;--leaf-soft:#d9ebdc;--foot:#d9e2dc;--side:max(20px,calc(50vw - 460px))}
+:root{--wall:#e4ece1;--sun:#f0f5ec;--ink:#20302a;--dim:#55635b;--leaf:#2c6a4b;--bite:#b0351f;--paper:#fffdf8;--wood:#b88557;--wood-dark:#8f6238;--line:#c4cfc0;--on:#ffffff;--leaf-deep:#235640;--edge:#76857c;--shade:#20302aa8;--plain:#e9ece8;--bite-soft:#f8e2da;--leaf-soft:#d9ebdc;--foot:#d9e2dc;--side:max(20px,calc(50vw - 460px))}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--wall);color:var(--ink);font:400 17px/1.6 "IBM Plex Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}

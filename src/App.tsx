@@ -48,7 +48,8 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
     <main>
       <Late />
       <Back />
-      <h1>AI가 골라 준 화분, <br />{josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
+      {/* "둘 다"는 "고양이와 강아지가"로 쓰면 작은 휴대폰에서 세 줄이 되어 단추가 첫 화면 밖으로 밀린다 */}
+      <h1>AI가 골라 준 화분, <br />{pet === "both" ? "반려동물이" : josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
       <p className="lede">반려동물과 사는 집, 꽃집 가기 전에 확인하세요</p>
       <div className="pick" role="group" aria-label="우리 집에 사는 동물"><span>우리 집에는</span>{(["cat", "dog", "both"] as Pet[]).map((k) => <button key={k} aria-pressed={pet === k} onClick={() => pick(k)}>{k === "both" ? "둘 다" : PET[k].who}</button>)}</div>
       <nav className="asks" aria-label="AI에게 물은 말">

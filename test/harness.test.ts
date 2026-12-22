@@ -53,6 +53,11 @@ test("디자인: 글자와 바탕의 명암비가 4.5 이상", () => {
     ["on", "leaf"], ["on", "bite"], ["on", "dim"], ["on", "leaf-deep"], ["ink", "plain"], ["ink", "bite-soft"], ["ink", "leaf-soft"], ["foot", "ink"]])
     assert.ok(ratio(v[a], v[b]) >= 4.5, `--${a} / --${b} = ${ratio(v[a], v[b]).toFixed(2)}`);
 });
+test("디자인: 입력칸 테두리는 둘레와 명암비 3 이상", () => {
+  const v = Object.fromEntries([...read("src/style.css").matchAll(/--([\w-]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+  const lum = (h: string) => { const [r, g, b] = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  for (const bg of ["wall", "sun", "paper"]) { const [x, y] = [lum(v.edge), lum(v[bg])].sort((p, q) => q - p); assert.ok((x + 0.05) / (y + 0.05) >= 3, `--edge / --${bg}`); }
+});
 test("디자인: 색 값은 style.css 맨 위 변수에만 있다", () => {
   const css = read("src/style.css"), end = css.indexOf("}", css.indexOf(":root{"));
   assert.ok(end > 0, ":root 변수가 없다");
