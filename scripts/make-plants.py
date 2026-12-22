@@ -1,6 +1,6 @@
 # 식물 표를 만든다. 이름이 아니라 학명으로 ASPCA 목록과 맞춘다. (aspca.json은 목록 두 쪽을 읽어 만든 중간 파일)
 import json, sys
-A = json.load(open(sys.argv[1], encoding='utf-8'))
+A = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'data/aspca.json', encoding='utf-8'))
 OX = "입안이 따갑고 부음, 침 흘림, 토함"
 SAP = "토함, 침 흘림, 기운 없음"
 FIC = "배탈, 피부 자극"
@@ -68,5 +68,6 @@ for i,ko,sci,slug,lv,sign,shape,alt in P:
     if (v=="T")!=bool(sign): print("증상 칸 이상",i); bad+=1
     out.append(dict(id=i,name=ko,sci=sci,verdict="toxic" if v=="T" else "safe",match=lv,refSci=asci,ref=ref,sign=sign,shape=shape,alt=alt,note=NOTE.get(i,"")))
 for i,ko,sci,shape,alt,note in U: out.append(dict(id=i,name=ko,sci=sci,verdict="unknown",match="",refSci="",ref="",sign="",shape=shape,alt=alt,note=note))
+if bad: raise SystemExit(f"목록과 맞지 않는 줄이 {bad}개라 저장하지 않았습니다")
 json.dump(out,open('src/data/plants.json','w',encoding='utf-8',newline='\n'),ensure_ascii=False,indent=1)
 print(len(out),"종, 이상",bad, {k:sum(p['verdict']==k for p in out) for k in("toxic","safe","unknown")})

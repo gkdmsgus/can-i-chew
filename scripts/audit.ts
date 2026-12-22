@@ -1,0 +1,34 @@
+// 빌드해서 나온 모든 페이지를 점검한다. 하나라도 이상하면 실패한다.
+import { existsSync, globSync, readFileSync } from "node:fs";
+
+const BASE = "/can-i-chew/", SITE = `https://gkdmsgus.github.io${BASE}`;
+const pages = globSync("dist/**/index.html").map((p) => p.replaceAll("\\", "/"));
+const bad: string[] = [];
+const seen = new Map<string, string>();
+for (const p of pages) {
+  const t = readFileSync(p, "utf8"), no = (why: string) => bad.push(`${p}: ${why}`);
+  const pick = (re: RegExp) => t.match(re)?.[1] ?? "";
+  for (const [what, v] of [["제목", pick(/<title>(.*?)<\/title>/)], ["설명", pick(/name="description" content="(.*?)"/)]]) {
+    if (!v) no(`${what} 없음`);
+    else if (seen.has(what + v)) no(`${what}이 ${seen.get(what + v)}와 같음`);
+    seen.set(what + v, p);
+  }
+  const og = pick(/og:image" content="(.*?)"/);
+  if (!og.startsWith(SITE) || !existsSync(`dist/${og.slice(SITE.length)}`)) no(`공유 그림 없음 ${og}`);
+  if (pick(/rel="canonical" href="(.*?)"/) !== SITE + p.slice(5, -10)) no("대표 주소가 다름");
+  const text = t.slice(t.indexOf('<div id="root">')).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  if (text.length < 300) no(`첫 HTML의 글이 ${text.length}자뿐`);
+  if (/undefined|NaN|\[object/.test(text)) no("깨진 글자");
+  if (!/https:\/\/www\.genrank\.com\/ko-kr\/questions\//.test(t) && !/최근 9주 답에서는 나오지 않았습니다/.test(t)) no("GenRank 질문 링크 없음");
+  if (/noindex/.test(t)) no("검색을 막음");
+  for (const [, h] of t.matchAll(/(?:href|src)="(\/can-i-chew\/[^"#?]*)/g)) {
+    const f = `dist/${decodeURIComponent(h.slice(BASE.length))}`;
+    if (!existsSync(f.endsWith("/") ? `${f}index.html` : f)) no(`끊긴 링크 ${h}`);
+  }
+}
+if (pages.length < 50) bad.push(`페이지가 ${pages.length}개뿐`);
+const map = readFileSync("dist/sitemap.xml", "utf8").match(/<loc>/g)?.length ?? 0;
+if (map !== pages.length) bad.push(`사이트맵 ${map}개, 페이지 ${pages.length}개`);
+for (const f of globSync("dist/assets/*.js")) if (/api\/v2|Bearer |GENRANK/.test(readFileSync(f, "utf8"))) bad.push(`${f}: 화면 코드에 API 흔적`);
+if (bad.length) { console.error(`이상 ${bad.length}건\n${bad.slice(0, 20).join("\n")}`); process.exit(1); }
+console.log(`페이지 ${pages.length}개 점검, 이상 없음`);
