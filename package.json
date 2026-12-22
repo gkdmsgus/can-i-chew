@@ -16,6 +16,7 @@
     "data": "node --env-file-if-exists=.env scripts/fetch.ts",
     "plants": "python -X utf8 scripts/aspca.py && python -X utf8 scripts/make-plants.py",
     "og": "node scripts/og.ts",
+    "links": "node scripts/links.ts",
     "shots": "node scripts/shots.ts"
   },
   "dependencies": {

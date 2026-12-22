@@ -11,7 +11,7 @@ const VERDICT = { toxic: "해로워요", safe: "괜찮아요", unknown: "몰라�
 const MOOD = { toxic: "yuck", safe: "ok", unknown: "huh" } as const;
 const ROW = 4;
 const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
-const asked = (q: Question) => `https://www.genrank.com/ko-kr/questions/${q.slug}`;
+const asked = (q: Question) => `https://www.genrank.com/ko-kr/q/${q.slug}`;
 const load = <T,>(k: string, or: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "") as T; } catch { return or; } };
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 브라우저에서는 이번에만 쓴다 */ } };
 

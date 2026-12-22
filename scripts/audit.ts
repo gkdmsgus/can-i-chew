@@ -19,7 +19,7 @@ for (const p of pages) {
   const text = t.slice(t.indexOf('<div id="root">')).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   if (text.length < 300) no(`첫 HTML의 글이 ${text.length}자뿐`);
   if (/undefined|NaN|\[object/.test(text)) no("깨진 글자");
-  if (!/https:\/\/www\.genrank\.com\/ko-kr\/questions\//.test(t) && !/최근 9주 답에서는 나오지 않았습니다/.test(t)) no("GenRank 질문 링크 없음");
+  if (!/https:\/\/www\.genrank\.com\/ko-kr\/q\//.test(t) && !/최근 9주 답에서는 나오지 않았습니다/.test(t)) no("GenRank 질문 링크 없음");
   if (/noindex/.test(t)) no("검색을 막음");
   for (const [, h] of t.matchAll(/(?:href|src)="(\/can-i-chew\/[^"#?]*)/g)) {
     const f = `dist/${decodeURIComponent(h.slice(BASE.length))}`;

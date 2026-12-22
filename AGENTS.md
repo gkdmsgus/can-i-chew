@@ -23,6 +23,7 @@ AI가 권한 화분이 고양이와 강아지에게 괜찮은지 알려 주는 �
 | `npm run dev` | 화면. 5212가 쓰이는 중이면 다음 번호로 열린다. 터미널에 나온 주소를 쓴다 |
 | `npm run check:fast` | 타입과 테스트. 커밋할 때 자동으로 돈다 |
 | `npm run check` | 위의 것 + 빌드 + 만들어진 모든 페이지 점검. 푸시할 때 자동으로 돈다 |
+| `npm run links` | 바깥 링크가 정말 열리는지 확인. 배포 전에 돌린다 |
 | `npm run data` | 새 주의 답변 받기. `.env`의 `GENRANK_API_KEY` 필요 |
 | `npm run plants` | ASPCA 목록을 받아 식물 표 다시 만들기 |
 | `npm run og`, `npm run shots` | 공유 그림, 설명서 사진. `BROWSER`에 Chrome 경로 필요 |
