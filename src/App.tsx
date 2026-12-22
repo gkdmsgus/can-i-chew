@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import shelfJson from "./data/shelf.json" with { type: "json" };
+import { ics, nextLook } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
 import { drawNote, noteText } from "./note";
-import { askAgain, josa, latest, PET, plant, plants, record, shelfOf, swaps, type Pet, type Plant, type Question, type Shelf } from "./shelf";
+import { askAgain, josa, latest, newSince, PET, plant, plants, record, shelfOf, swaps, thisWeek, type Pet, type Plant, type Question, type Shelf } from "./shelf";
 
 const data = shelfJson as Shelf;
 const BASE = import.meta.env.BASE_URL;
@@ -40,6 +41,7 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
   useEffect(() => { const back = () => setSlug(location.pathname.match(/\/q\/([^/]+)/)?.[1] ?? data.questions[0].slug); addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
   return (
     <main>
+      <Back />
       <h1>AI가 골라 준 화분, <span className="who">{(["cat", "dog", "both"] as Pet[]).map((k) => <button key={k} aria-pressed={pet === k} onClick={() => pick(k)}>{k === "both" ? "둘 다" : PET[k].who}</button>)}</span>씹어도 되나요?</h1>
       <nav className="asks" aria-label="AI에게 물은 말">
         {data.questions.map((x) => <a key={x.slug} href={`${BASE}q/${x.slug}/`} aria-current={x.slug === q.slug ? "true" : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); choose(x.slug); }}>{x.label}</a>)}
@@ -212,7 +214,8 @@ function Mine({ pet }: { pet: Pet }) {
   const flip = (id: string) => setMine((had) => { const next = had.includes(id) ? had.filter((x) => x !== id) : [...had, id]; save("mine", next); return next; });
   const order = useMemo(() => [...plants].sort((a, b) => record(data, b.id).named - record(data, a.id).named), []);
   const of = (v: Plant["verdict"]) => mine.map(plant).filter((p) => p.verdict === v);
-  const fresh = useMemo(() => newcomers(), []);
+  const cur = data.weeks.at(-1)!;
+  const fresh = useMemo(() => newSince(data, data.weeks.at(-2)!), []);
   return (
     <section className="mine" id="mine">
       <h2>우리 집에 이미 있는 화분</h2>
@@ -220,21 +223,47 @@ function Mine({ pet }: { pet: Pet }) {
       <div className="chips">{order.map((p) => <button key={p.id} aria-pressed={mine.includes(p.id)} className={mine.includes(p.id) ? p.verdict : ""} onClick={() => flip(p.id)}>{p.name}</button>)}</div>
       {mine.length > 0 && (
         <div className="move" aria-live="polite">
-          {of("toxic").length > 0 && <><h3>{josa(PET[pet].who, "이가")} 못 가는 곳으로 옮길 것</h3><ul>{of("toxic").map((p) => <li key={p.id}><a href={`${BASE}p/${p.id}/`}>{p.name}</a>: 씹으면 {p.sign}</li>)}</ul></>}
+          {of("toxic").length > 0 && <><h3>{josa(PET[pet].who, "이가")} 못 가는 곳으로 옮길 것</h3><ul>{of("toxic").map((p) => <li key={p.id}><a href={`${BASE}p/${p.id}/`}>{p.name}</a>: 씹으면 {p.sign}. {thisWeek(data, p.id, cur).named > 0 && <small>이번 주에 권한 답 {thisWeek(data, p.id, cur).named}개, 그중 반려동물 이야기를 한 답 {thisWeek(data, p.id, cur).warned}개</small>}</li>)}</ul></>}
           {of("unknown").length > 0 && <><h3>아직 모르는 것</h3><p>{of("unknown").map((p) => p.name).join(", ")}</p></>}
           {of("safe").length > 0 && <><h3>그대로 둬도 되는 것</h3><p>{of("safe").map((p) => p.name).join(", ")}</p></>}
         </div>
       )}
-      {fresh.length > 0 && <p className="fresh"><b>이번 주에 새로 불린 화분</b> {fresh.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></span>)}<br />AI 답은 매주 바뀝니다. 월요일마다 새 답으로 갈아 놓습니다.</p>}
+      {fresh.length > 0 && <p className="fresh"><b>이번 주에 새로 불린 화분</b> {fresh.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></span>)}</p>}
+      <p className="src">{day(cur)} 주 측정, GenRank.com 질문 {data.questions.map((q, i) => <span key={q.slug}>{i > 0 && ", "}<a href={asked(q)}>{q.label}</a></span>)}</p>
+      <Remind mine={mine} />
     </section>
   );
 }
 
-function newcomers() {
-  const [prev, cur] = data.weeks.slice(-2);
-  const at = (w: string) => new Set(data.questions.flatMap((q) => (q.weeks[w] ?? []).flatMap((a) => a.plants)));
-  const old = at(prev);
-  return [...at(cur)].filter((id) => !old.has(id)).map(plant);
+// 지난번에 온 뒤로 새 답이 올라왔으면 맨 위에서 먼저 알린다
+function Back() {
+  const cur = data.weeks.at(-1)!;
+  const [since, setSince] = useState<string | null>(null);
+  const [mine, setMine] = useState<string[]>([]);
+  useEffect(() => {
+    const was = load<string | null>("week", null);
+    if (was && was < cur) { setSince(data.weeks.includes(was) ? was : data.weeks[0]); setMine(load<string[]>("mine", []).filter((id) => plants.some((p) => p.id === id))); }
+    save("week", cur);
+  }, [cur]);
+  if (!since) return null;
+  const fresh = newSince(data, since), bad = fresh.filter((p) => p.verdict === "toxic");
+  const hot = mine.map(plant).filter((p) => p.verdict === "toxic").map((p) => ({ p, n: thisWeek(data, p.id, cur) })).sort((a, b) => b.n.named - a.n.named)[0];
+  return (
+    <aside className="back" aria-label="지난번 뒤로 바뀐 것">
+      <b>지난번에 오신 뒤로 새 답이 올라왔습니다.</b>
+      <p>{fresh.length ? <>새로 불린 화분 {fresh.length}가지{bad.length > 0 && <>, 그중 {bad.length}가지가 해롭습니다: {bad.slice(0, 4).map((p) => p.name).join(", ")}{bad.length > 4 && ` 외 ${bad.length - 4}가지`}</>}.</> : "새로 불린 화분은 없습니다."}{hot && hot.n.named > 0 && <> 우리 집 {josa(hot.p.name, "은는")} 이번 주에도 답 {hot.n.named}개가 권했습니다.</>}</p>
+    </aside>
+  );
+}
+
+function Remind({ mine }: { mine: string[] }) {
+  const [ok, setOk] = useState(false);
+  const week = data.weeks.at(-1)!, at = nextLook(week);
+  const put = () => {
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([ics(week, mine.map((id) => plant(id).name), location.origin + BASE)], { type: "text/calendar" })), download: "can-i-chew.ics" });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); setOk(true);
+  };
+  return <p className="remind"><button className="big" onClick={put}>다음 답 나오는 날 달력에 넣기</button><span role="status">{ok ? "파일을 열면 달력에 들어갑니다." : `${day(at.toISOString().slice(0, 10))} 월요일 저녁 8시`}</span></p>;
 }
 
 function Ask({ q, pet }: { q: Question; pet: Pet }) {

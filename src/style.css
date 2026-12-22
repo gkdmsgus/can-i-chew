@@ -22,6 +22,7 @@ main>h1{margin:0;padding:8px max(18px,calc(50vw - 470px)) 0;background:var(--wal
 .shelf{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;padding-bottom:0}
 .shelf:after{content:"";position:absolute;left:-40px;right:-40px;bottom:50px;height:12px;background:var(--ink)}
 .pot{position:relative;z-index:1;padding:0;display:flex;flex-direction:column;align-items:center;min-width:0}
+.art{overflow:visible}
 .pot .art{width:min(100%,150px);height:auto;margin-bottom:12px;transform-origin:50% 100%;transition:transform .25s}
 .pot:hover .art{transform:rotate(-2deg)}
 .tag{width:calc(100% - 6px);min-height:50px;padding:5px 2px;text-align:center;font-size:14px;line-height:1.3;display:flex;flex-direction:column;justify-content:flex-start}
@@ -57,6 +58,8 @@ section h2{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:0 0 10px}
 .chips button{background:#ffffff1f;border-radius:10px;padding:8px 13px}
 .chips button.toxic{background:var(--pink);color:var(--ink);font-weight:600}.chips button.safe{background:var(--wall);color:var(--ink);font-weight:600}.chips button.unknown{background:var(--paper);color:var(--ink);font-weight:600}
 .move{background:var(--paper);color:var(--ink);padding:18px 22px;margin-top:20px}.move h3{margin:8px 0 2px;font-size:18px}.move p{margin:0}.move ul{margin:0;padding-left:20px}
+.back{background:var(--ink);color:#fff;padding:14px max(18px,calc(50vw - 470px))}.back p{margin:2px 0 0}.back b{color:var(--wall)}
+.move small{display:block;color:var(--dim);font-size:15px}.remind{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:22px 0 0}.mine .big{background:var(--wall);color:var(--ink)}
 .mine a{color:inherit}.fresh{margin:24px 0 0}
 .again blockquote{margin:0 0 10px;padding:18px 20px;background:var(--paper);font-size:18px}
 .mine :focus-visible,.pot.toxic:focus-visible{outline-color:var(--wall)}
@@ -75,6 +78,6 @@ dialog::backdrop{background:#17214db8}
 .single>p:last-child{margin-top:34px}
 footer{background:var(--ink);color:#dfe3f5;padding:26px max(18px,calc(50vw - 470px)) 44px;font-size:15px}
 @keyframes shake{25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}
-@media(min-width:900px){.wait{display:flex}}
+@media(min-width:900px){main>h1{font-size:50px}.pot .art{width:112px}.walker{width:112px}.wait{display:none}.floor{padding-top:14px}}
 @media(max-width:560px){.asks{gap:0 14px;font-size:15px}.floor{padding-top:14px}.pot .art{width:88%}.said li{grid-template-columns:1fr}.said li q{grid-column:1}.tag{font-size:13px}.wall{padding-left:6px;padding-right:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

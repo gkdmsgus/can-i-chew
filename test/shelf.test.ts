@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { askAgain, idOf, josa, latest, petLine, plant, plants, record, shelfOf, swaps, tidy, type Shelf } from "../src/shelf.ts";
+import { askAgain, idOf, josa, latest, newSince, petLine, plant, plants, record, shelfOf, swaps, thisWeek, tidy, type Shelf } from "../src/shelf.ts";
 import { noteText } from "../src/note.ts";
+import { ics, nextLook } from "../src/calendar.ts";
 
 const data = JSON.parse(readFileSync("src/data/shelf.json", "utf8")) as Shelf;
 
@@ -41,6 +42,17 @@ test("가장 새 주의 모든 질문에 화분이 있다", () => {
 });
 test("화분 기록의 합이 답 수를 넘지 않는다", () => {
   for (const p of plants) { const r = record(data, p.id); assert.ok(r.warned <= r.named && r.named <= r.answers, p.name); }
+});
+test("새로 불린 화분은 지난 주에 없던 것만", () => {
+  const cur = data.weeks.at(-1)!, was = data.weeks.at(-2)!;
+  assert.deepEqual(newSince(data, cur), []);
+  for (const p of newSince(data, was)) { assert.equal(thisWeek(data, p.id, was).named, 0); assert.ok(thisWeek(data, p.id, cur).named > 0); }
+});
+test("달력 알림은 다음 주 월요일 저녁 8시", () => {
+  const d = nextLook("2026-12-20");
+  assert.equal(d.toISOString(), "2026-12-28T11:00:00.000Z"); assert.equal(d.getUTCDay(), 1);
+  const f = ics("2026-12-20", ["금전수", "파키라"], "https://example.com/");
+  assert.match(f, /DTSTART:20261228T110000Z\r\n/); assert.match(f, /금전수\\, 파키라\\n/); assert.ok(!/[^\r]\n/.test(f));
 });
 test("조사와 쪽지 문장", () => {
   assert.equal(josa("고양이", "이가"), "고양이가"); assert.equal(josa("AI 6곳", "이가"), "AI 6곳이"); assert.equal(josa("호접란", "을를"), "호접란을");

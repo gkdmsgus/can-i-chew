@@ -50,6 +50,19 @@ export function record(s: Shelf, id: string) {
   return { named, warned, answers };
 }
 
+/** 어느 주에 화분을 부른 답과, 그 가운데 반려동물 이야기를 꺼낸 답 */
+export function thisWeek(s: Shelf, id: string, week: string) {
+  const all = s.questions.flatMap((q) => q.weeks[week] ?? []).filter((a) => a.plants.includes(id));
+  return { named: all.length, warned: all.filter((a) => a.pet).length };
+}
+
+/** since 주에는 안 나왔다가 가장 새 주에 불린 화분 */
+export function newSince(s: Shelf, since: string): Plant[] {
+  const at = (w: string) => new Set(s.questions.flatMap((q) => (q.weeks[w] ?? []).flatMap((a) => a.plants)));
+  const old = at(since);
+  return [...at(s.weeks.at(-1)!)].filter((id) => !old.has(id)).map(plant);
+}
+
 /** 대신 놓을 화분: 이번 질문에서 AI가 부른 것 먼저, 모자라면 다른 질문에서 많이 불린 순 */
 export function swaps(s: Shelf, q: Question, week: string, taken: string[]) {
   const here = shelfOf(q, week).picks.map((p) => p.plant.id);
