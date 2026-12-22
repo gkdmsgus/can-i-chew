@@ -38,7 +38,7 @@ function write(path: string, page: Page, title: string, description: string, ima
   urls.push(url);
 }
 
-write("", { kind: "home" }, "씹어도 되나요: AI가 권한 화분, 고양이에게 괜찮을까", "AI에게 화분을 물으면 고양이에게 해로운 화분이 섞여 나옵니다. 이번 주 답을 ASPCA 독성 목록과 맞춰 보고, 괜찮은 화분으로 바꿔 꽃집 쪽지를 만듭니다. 출처: GenRank.com", "home");
+write("", { kind: "home" }, "씹어도 되나요: AI가 권한 화분, 고양이에게 괜찮을까", "반려동물과 사는 집에서 꽃집 가기 전에 봅니다. AI에게 화분을 물으면 고양이에게 해로운 화분이 섞여 나옵니다. 이번 주 답을 ASPCA 독성 목록과 맞춰 보고, 괜찮은 화분으로 바꿔 꽃집 쪽지를 만듭니다. 출처: GenRank.com", "home");
 for (const q of data.questions) {
   const { picks, answers, warned } = shelfOf(q, latest(data, q));
   const bad = picks.filter((p) => p.plant.verdict === "toxic");
