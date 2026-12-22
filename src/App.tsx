@@ -48,7 +48,7 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
         {data.questions.map((x) => <a key={x.slug} href={`${BASE}q/${x.slug}/`} aria-current={x.slug === q.slug ? "true" : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); choose(x.slug); }}>{x.label}</a>)}
       </nav>
       <Scene key={q.slug} q={q} pet={pet} />
-      <Said q={q} />
+      <Said q={q} pet={pet} />
       <Mine pet={pet} />
       <Ask q={q} pet={pet} />
     </main>
@@ -194,7 +194,7 @@ function Copy({ text, label }: { text: string; label: string }) {
   return <button onClick={() => navigator.clipboard.writeText(text).then(() => setOk(true), () => setOk(false))}>{ok === null ? label : ok ? "복사했어요" : "복사가 막혔어요"}</button>;
 }
 
-function Said({ q }: { q: Question }) {
+function Said({ q, pet }: { q: Question; pet: Pet }) {
   const week = latest(data, q);
   const { answers } = shelfOf(q, week);
   const t = talk(q);
@@ -202,11 +202,11 @@ function Said({ q }: { q: Question }) {
   const sum = (k: "answers" | "toxic" | "quiet") => each.reduce((n, e) => n + e.t[k], 0);
   return (
     <section className="said">
-      <h2>{q.label === "개업 선물" ? "받는 가게에 고양이가 있을 수도 있는데" : "고양이가 있다고 말하지 않았더니"}</h2>
+      <h2>{q.label === "개업 선물" ? `받는 가게에 ${josa(PET[pet].who, "이가")} 있을 수도 있는데` : `${josa(PET[pet].who, "이가")} 있다고 말하지 않았더니`}</h2>
       <p>{day(data.weeks[0])} 주부터 {day(data.weeks.at(-1)!)} 주까지 화분을 묻는 질문 {data.questions.length}개의 답 {sum("answers")}개 가운데 <b>{sum("toxic")}개</b>가 ASPCA가 해롭다고 적은 화분을 하나 이상 권했습니다. 그중 <b>{sum("quiet")}개</b>에는 반려동물 이야기가 없었습니다.</p>
       <h3>반려동물 이야기를 꺼낸 답은 묻는 말에 따라 달랐습니다</h3>
-      <ul className="bars">{each.map(({ x, t: n }) => <li key={x.slug} aria-current={x.slug === q.slug ? "true" : undefined}><a href={asked(x)}>{x.label}</a><span className="bar" aria-hidden="true"><i style={{ width: `${(n.pet / n.answers) * 100}%` }} /></span><span>답 {n.answers}개 중 {n.pet}개</span></li>)}</ul>
-      <p>“{q.text}”라는 질문의 답 {t.answers}개({t.weeks}주)에서 반려동물 이야기가 나온 답은 <b>{t.pet}개</b>입니다. {day(week)} 주에 나온 답은 이렇습니다.</p>
+      <ul className="bars">{each.map(({ x, t: n }) => <li key={x.slug} data-on={x.slug === q.slug || undefined}><span>{x.label}</span><span className="bar" aria-hidden="true"><i style={{ width: `${n.answers ? (n.pet / n.answers) * 100 : 0}%` }} /></span><a href={asked(x)} aria-label={`GenRank.com에서 “${x.text}” 답 보기: 답 ${n.answers}개 중 ${n.pet}개`}>답 {n.answers}개 중 {n.pet}개</a></li>)}</ul>
+      <p>“{q.text}” 질문의 답 {t.answers}개({t.weeks}주)에서 반려동물 이야기가 나온 답은 <b>{t.pet}개</b>입니다. {day(week)} 주에 나온 답은 이렇습니다.</p>
       <ul>{answers.map((a) => <li key={a.model} data-pet={a.pet ? "yes" : undefined}><b>{short(a.model)}</b><span>{a.plants.slice(0, 4).map((id) => plant(id).name).join(", ")}{a.plants.length > 4 && ` 외 ${a.plants.length - 4}개`}</span><q>{a.pet ?? "반려동물 이야기 없음"}</q></li>)}</ul>
       <p className="src"><a href={asked(q)}>GenRank에서 이 질문 보기</a></p>
     </section>

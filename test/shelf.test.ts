@@ -46,6 +46,7 @@ test("화분 기록의 합이 답 수를 넘지 않는다", () => {
 test("질문 하나의 답을 센다: 반려동물 이야기, 해로운 화분이 든 답, 그중 이야기가 없는 답", () => {
   const a = (plants: string[], pet: string | null) => ({ model: "m", plants, other: [], pet });
   const q: Question = { slug: "s", label: "l", text: "t", weeks: {
+    "2026-12-06": [], // 재지 않은 주는 세지 않는다
     "2026-12-13": [a(["pothos", "areca"], null), a(["areca"], "반려동물에게 안전해요")],
     "2026-12-20": [a(["zz"], "고양이가 씹지 않게"), a(["olive"], null), a([], null)],
   } };
@@ -55,7 +56,7 @@ test("질문마다 센 답의 합이 전체와 맞는다", () => {
   let answers = 0;
   for (const q of data.questions) {
     const t = talk(q), all = Object.values(q.weeks).flat();
-    assert.equal(t.answers, all.length); assert.equal(t.weeks, Object.keys(q.weeks).length);
+    assert.equal(t.answers, all.length); assert.equal(t.weeks, data.weeks.filter((w) => q.weeks[w]?.length).length);
     assert.ok(t.pet <= t.answers && t.quiet <= t.toxic && t.toxic <= t.answers && t.quiet >= t.toxic - t.pet, q.label);
     answers += t.answers;
   }

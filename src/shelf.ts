@@ -54,7 +54,7 @@ export function record(s: Shelf, id: string) {
 export function talk(q: Question) {
   const all = Object.values(q.weeks).flat();
   const toxic = all.filter((a) => a.plants.some((id) => plant(id).verdict === "toxic"));
-  return { answers: all.length, weeks: Object.keys(q.weeks).length, pet: all.filter((a) => a.pet).length, toxic: toxic.length, quiet: toxic.filter((a) => !a.pet).length };
+  return { answers: all.length, weeks: Object.values(q.weeks).filter((l) => l.length).length, pet: all.filter((a) => a.pet).length, toxic: toxic.length, quiet: toxic.filter((a) => !a.pet).length };
 }
 
 /** 어느 주에 화분을 부른 답과, 그 가운데 반려동물 이야기를 꺼낸 답 */
