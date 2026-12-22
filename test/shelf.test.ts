@@ -72,12 +72,16 @@ test("붙여 넣은 답에서 화분 이름을 나온 순서대로 찾는다", (
   assert.deepEqual(fromText("스파티필럼, 스파트필름, 떡갈잎고무나무, 보스톤 고사리").ids, ["peace-lily", "fiddle", "boston"], "AI가 자주 쓰는 다른 표기");
   assert.deepEqual(fromText("올리브유를 바른 잎, 올리브색 화분, 올리브 오일. 큰 고비를 넘겼다면 물을 주세요.").ids, [], "식물이 아닌 올리브와 고비");
   assert.deepEqual(fromText("올리브나무와 고비, 부처손").ids, ["olive", "osmunda", "selaginella"]);
+  assert.deepEqual(fromText("겨울철 냉해가 큰 고비입니다. 첫 고비가 찾아오면 고비를 넘기세요.").ids, [], "흔한 말 고비");
+  assert.deepEqual(fromText("- 고비·부처손: 습한 곳\n- 고비 및 부처손 (양치류)\n- 고비\n- **고비** (Osmunda)").ids, ["osmunda", "selaginella"], "목록에 놓인 고비");
 });
 test("돈나무는 어느 식물인지 모르면 학명을 물어볼 것으로 둔다", () => {
   assert.deepEqual(fromText("돈나무가 좋아요"), { ids: [], ask: ["돈나무"] });
   assert.deepEqual(fromText("돈나무 (파키라)"), { ids: ["pachira"], ask: [] });
   assert.deepEqual(fromText("금전수(돈나무)와 파키라"), { ids: ["zz", "pachira"], ask: [] });
   assert.deepEqual(fromText("금전수, 그리고 돈나무"), { ids: ["zz"], ask: ["돈나무"] });
+  assert.deepEqual(fromText("1. **금전수** (돈나무): 물을 적게"), { ids: ["zz"], ask: [] }, "마크다운 굵게");
+  assert.deepEqual(fromText("**돈나무** (파키라)와 `스킨답서스`"), { ids: ["pachira", "pothos"], ask: [] }, "마크다운 굵게와 코드");
 });
 test("받아 둔 원문에서 GenRank가 뽑은 화분을 거의 다 찾는다", { skip: !existsSync("data") && "data/가 없는 곳(새 워크트리, CI)" }, () => {
   let want = 0, got = 0;

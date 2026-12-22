@@ -22,12 +22,15 @@ export function tidy(ids: string[]) {
 
 const longest = [...byName].filter(([n]) => n.length >= 2).sort((a, b) => b[0].length - a[0].length);
 const AMBIG = ["돈나무"]; // 금전수(해로움)와 파키라(독성 없음)에 함께 쓰인다
-const NOT_PLANT = /올리브(유|오일|색|그린)|고비를?넘/g; // 식물 이름과 같은 글자로 시작하는 다른 말
+const NOT_PLANT = /올리브(유|오일|색|그린)/g; // 식물 이름과 같은 글자로 시작하는 다른 말
+// "고비"는 "큰 고비입니다", "첫 고비가"처럼 흔한 말이다. 목록처럼 이름만 놓인 때만 식물로 본다:
+// 뒤에 · , ( ) / : ] - 줄바꿈, "및", "와", "과"가 오거나 글이 끝날 때
+const GOBI = /고비(?![^\S\n]*(?:[·,()/:\]\n-]|및|와|과|$))/g;
 
 /** 붙여 넣은 답에서 표에 있는 화분을 나온 순서대로 찾는다. 긴 이름부터 찾아 호접란 속의 접란 같은 것을 따로 세지 않는다.
  *  어느 식물인지 이름만으로 알 수 없는 것은 ask로 돌려준다. 바로 옆 괄호에 맞춘 이름이 있으면 묻지 않는다. */
 export function fromText(text: string): { ids: string[]; ask: string[] } {
-  let s = text.replace(/\\/g, "").replace(/\s/g, "").replace(NOT_PLANT, (m) => "\0".repeat(m.length));
+  let s = text.replace(/[*_`~]/g, "").replace(GOBI, "\0\0").replace(/\\/g, "").replace(/\s/g, "").replace(NOT_PLANT, (m) => "\0".repeat(m.length));
   const hit: { id: string; at: number }[] = [];
   for (const [n, id] of longest) {
     for (let k = s.indexOf(n); k >= 0; k = s.indexOf(n, k)) { hit.push({ id, at: k }); s = s.slice(0, k) + "\0".repeat(n.length) + s.slice(k + n.length); }
