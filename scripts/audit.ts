@@ -21,6 +21,11 @@ for (const p of pages) {
   if (/undefined|NaN|\[object/.test(text)) no("깨진 글자");
   if (!/https:\/\/www\.genrank\.com\/ko-kr\/q\//.test(t) && !/최근 9주 답에서는 나오지 않았습니다/.test(t)) no("GenRank 질문 링크 없음");
   if (/noindex/.test(t)) no("검색을 막음");
+  // AI 답에서 옮긴 문장 옆에는 어느 주, 어느 질문인지와 GenRank 질문 링크가 있다
+  for (const [, li] of (t.match(/<ul class="quotes">([\s\S]*?)<\/ul>/)?.[1] ?? "").matchAll(/<li>([\s\S]*?)<\/li>/g)) {
+    const plain = li.replace(/<!-- -->/g, "");
+    if (!/href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[^"]+"/.test(li) || !/\d+월 \d+일 주/.test(plain)) no(`인용문 옆에 주나 GenRank 링크 없음: ${plain.replace(/<[^>]+>/g, "").slice(0, 40)}`);
+  }
   for (const [, h] of t.matchAll(/(?:href|src)="(\/can-i-chew\/[^"#?]*)/g)) {
     const f = `dist/${decodeURIComponent(h.slice(BASE.length))}`;
     if (!existsSync(f.endsWith("/") ? `${f}index.html` : f)) no(`끊긴 링크 ${h}`);

@@ -151,7 +151,7 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
           <div className="found" aria-live="polite">
             <p className="say">{now.length}개 중 <em>{bad.length}개</em>가 {PET[pet].who}에게 해로워요.</p>
             {!q && <p>{got!.pet ? <>이 답은 반려동물 이야기를 꺼냈습니다: “{got!.pet}”</> : "이 답에는 반려동물 이야기가 없습니다."}</p>}
-            {q && <p>{names && <>{josa(names, "이가")} {josa(plant(picks.find((x) => x.plant.verdict === "toxic")!.plant.id).name, "을를")} 권했습니다. </>}{warned.length ? `반려동물 이야기를 꺼낸 AI는 ${answers.length}곳 중 ${warned.length}곳입니다.` : `${answers.length}곳 가운데 반려동물 이야기를 꺼낸 AI는 한 곳도 없습니다.`}</p>}
+            {q && <p>{names && <>{josa(names, "이가")} {josa(plant(picks.find((x) => x.plant.verdict === "toxic")!.plant.id).name, "을를")} 권했습니다. </>}{warned.length ? `반려동물 이야기를 꺼낸 AI는 ${answers.length}곳 중 ${warned.length}곳입니다.` : `${answers.length}곳 가운데 반려동물 이야기를 꺼낸 AI는 한 곳도 없습니다.`} <a href={asked(q)}>{day(week)} 주 답 보기</a></p>}
             <button className="big" onClick={swapAll}>괜찮은 화분으로 바꾸기</button>
           </div>
         )}
@@ -177,7 +177,7 @@ function Card({ p, q, week, pet, close, swap }: { p: Plant; q: Question | null; 
         <PlantArt plant={p} />
         <h2>{p.name}</h2><p className="sci">{p.sci}</p>
         <Verdict p={p} pet={pet} />
-        {q ? <p>{by.length ? `이번 주 이 질문에서 부른 AI: ${by.map(short).join(", ")}` : "이번 주 이 질문에서는 나오지 않았고, 다른 질문에서 AI가 권한 화분입니다."}</p> : <Measured p={p} />}
+        {q && by.length > 0 ? <p>{day(week)} 주 “{q.text}” 답에서 이 화분을 부른 AI: {by.map(short).join(", ")}. <a href={asked(q)}>GenRank.com에서 답 보기</a></p> : <Measured p={p} here={q ? `${day(week)} 주 이 질문의 답에는 나오지 않았습니다. ` : ""} />}
         <div className="row">{swap && <button className="big" onClick={swap}>이 화분만 바꾸기</button>}<a href={`${BASE}p/${p.id}/`}>9주 기록 보기</a><button onClick={() => ref.current?.close()}>닫기</button></div>
       </div>
     </dialog>
@@ -185,11 +185,11 @@ function Card({ p, q, week, pet, close, swap }: { p: Plant; q: Question | null; 
 }
 
 // 붙여 넣은 답의 화분을 GenRank가 잰 답에 비춰 본다
-function Measured({ p }: { p: Plant }) {
+function Measured({ p, here = "" }: { p: Plant; here?: string }) {
   const r = record(data, p.id), span = `${day(data.weeks[0])}부터 ${day(data.weeks.at(-1)!)} 주까지`;
   const top = data.questions.map((q) => ({ q, n: Object.values(q.weeks).flat().filter((a) => a.plants.includes(p.id)).length })).sort((a, b) => b.n - a.n)[0];
-  if (!r.named) return <p>GenRank.com이 잰 화분 질문 답({span})에는 나오지 않은 화분입니다.</p>;
-  return <p>GenRank.com이 잰 화분 질문 답 {r.answers}개({span}) 가운데 {r.named}개가 이 화분을 권했고, 그중 {r.warned}개가 반려동물 이야기를 꺼냈습니다. <a href={asked(top.q)}>“{top.q.text}” 답 보기</a></p>;
+  if (!r.named) return <p>{here}GenRank.com이 잰 화분 질문 답({span})에는 나오지 않은 화분입니다.</p>;
+  return <p>{here}GenRank.com이 잰 화분 질문 답 {r.answers}개({span}) 가운데 {r.named}개가 이 화분을 권했고, 그중 {r.warned}개가 반려동물 이야기를 꺼냈습니다. <a href={asked(top.q)}>“{top.q.text}” 답 보기</a></p>;
 }
 
 function Verdict({ p, pet }: { p: Plant; pet: Pet }) {
@@ -281,10 +281,15 @@ function Mine({ pet }: { pet: Pet }) {
         </div>
       )}
       {fresh.length > 0 && <p className="fresh"><b>이번 주에 새로 불린 화분</b> {fresh.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></span>)}</p>}
-      <p className="src">{day(cur)} 주 측정, GenRank.com 질문 {data.questions.map((q, i) => <span key={q.slug}>{i > 0 && ", "}<a href={asked(q)}>{q.label}</a></span>)}</p>
+      <Measure week={cur} />
       <Remind mine={mine} />
     </section>
   );
+}
+
+// 여러 질문에 걸친 숫자 옆에 다는 출처: 어느 주에 잰 것인지와 질문마다의 GenRank 링크
+function Measure({ week }: { week: string }) {
+  return <p className="src">{day(week)} 주 측정, GenRank.com 질문 {data.questions.map((q, i) => <span key={q.slug}>{i > 0 && ", "}<a href={asked(q)}>{q.label}</a></span>)}</p>;
 }
 
 // 지난번에 온 뒤로 새 답이 올라왔으면 맨 위에서 먼저 알린다
@@ -302,8 +307,9 @@ function Back() {
   const hot = mine.map(plant).filter((p) => p.verdict === "toxic").map((p) => ({ p, n: thisWeek(data, p.id, cur) })).sort((a, b) => b.n.named - a.n.named)[0];
   return (
     <aside className="back" aria-label="지난번 뒤로 바뀐 것">
-      <b>지난번에 오신 뒤로 새 답이 올라왔습니다.</b>
-      <p>{fresh.length ? <>새로 불린 화분 {fresh.length}가지{bad.length > 0 && <>, 그중 {bad.length}가지가 해롭습니다: {bad.slice(0, 4).map((p) => p.name).join(", ")}{bad.length > 4 && ` 외 ${bad.length - 4}가지`}</>}.</> : "새로 불린 화분은 없습니다."}{hot && hot.n.named > 0 && <> 우리 집 {josa(hot.p.name, "은는")} 이번 주에도 답 {hot.n.named}개가 권했습니다.</>}</p>
+      <b>지난번에 오신 뒤로 {day(cur)} 주 답이 올라왔습니다.</b>
+      <p>{fresh.length ? <>새로 불린 화분 {fresh.length}가지{bad.length > 0 && <>, 그중 {bad.length}가지가 해롭습니다: {bad.slice(0, 4).map((p) => p.name).join(", ")}{bad.length > 4 && ` 외 ${bad.length - 4}가지`}</>}.</> : "새로 불린 화분은 없습니다."}{hot && hot.n.named > 0 && <> 우리 집 {josa(hot.p.name, "은는")} {day(cur)} 주에도 답 {hot.n.named}개가 권했습니다.</>}</p>
+      <Measure week={cur} />
     </aside>
   );
 }
@@ -338,7 +344,7 @@ function PlantPage({ p, pet }: { p: Plant; pet: Pet }) {
         <h2>AI는 이 화분을 얼마나 권했나</h2>
         {r.named ? <p>{day(data.weeks[0])} 주부터 {day(data.weeks.at(-1)!)} 주까지, 화분을 묻는 질문 {data.questions.length}개의 답 {r.answers}개 가운데 <b>{r.named}개</b>가 {josa(p.name, "을를")} 불렀습니다. 그중 반려동물 이야기를 한 번이라도 꺼낸 답은 <b>{r.warned}개</b>입니다.</p> : <p>최근 9주 답에서는 나오지 않았습니다.</p>}
         <ul className="where">{where.map(({ q, n, all }) => <li key={q.slug}><a href={asked(q)}>“{q.text}”</a> 답 {all}개 중 {n}개</li>)}</ul>
-        {lines.length > 0 && <><h3>AI가 이렇게 말한 적이 있습니다</h3><ul className="quotes">{lines.map(({ w, a }, i) => <li key={i}><q>{a.pet}</q> {short(a.model)}, {day(w)} 주</li>)}</ul></>}
+        {lines.length > 0 && <><h3>AI가 이렇게 말한 적이 있습니다</h3><ul className="quotes">{lines.map(({ q, w, a }, i) => <li key={i}><q>{a.pet}</q> {short(a.model)}, {day(w)} 주, <a href={asked(q)}>“{q.text}” 답 보기</a></li>)}</ul></>}
       </section>
       {p.verdict !== "safe" && <section><h2>대신 놓을 수 있는 화분</h2><div className="instead">{instead.map((x) => <a key={x.id} href={`${BASE}p/${x.id}/`}><PlantArt plant={x} />{x.name}</a>)}</div></section>}
       <p><a className="big" href={BASE}>AI가 이번 주에 권한 화분 보기</a></p>
