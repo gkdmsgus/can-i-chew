@@ -51,7 +51,7 @@ const SAY = { toxic: "해롭습니다", safe: "독성 없는 식물로 올라 �
 for (const p of plants) {
   const r = record(data, p.id);
   write(`p/${p.id}/`, { kind: "p", id: p.id }, `${p.name} 고양이, 강아지가 씹어도 되나요 | 씹어도 되나요`,
-    `${p.name}(${p.sci}): ${SAY[p.verdict]}.${p.sign ? ` ${p.sign}.` : ""}${r.named ? ` 최근 9주 AI 답 ${r.answers}개 중 ${r.named}개가 이 화분을 권했습니다.` : ""} 출처: ${p.ref ? "ASPCA, " : ""}GenRank.com`, p.verdict);
+    `${p.name}(${p.sci}): ${SAY[p.verdict]}.${p.sign ? ` ${p.sign}.` : ""}${r.named ? ` 최근 9주 AI 답 ${r.answers}개 중 ${r.named}개가 이 화분을 권했습니다.` : ""} 출처: ${p.ref ? "ASPCA, " : ""}GenRank.com`, `p/${p.id}`);
 }
 // 없는 주소에 GitHub Pages가 보내는 쪽. 검색에는 올리지 않는다
 const gone = renderToString(createElement(App, { page: { kind: "none" } }));

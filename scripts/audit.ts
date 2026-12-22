@@ -15,6 +15,9 @@ for (const p of pages) {
   }
   const og = pick(/og:image" content="(.*?)"/);
   if (!og.startsWith(SITE) || !existsSync(`dist/${og.slice(SITE.length)}`)) no(`공유 그림 없음 ${og}`);
+  // 화분 쪽은 저마다 그 화분의 공유 그림을 쓴다
+  const id = p.match(/^dist\/p\/([^/]+)\//)?.[1];
+  if (id && og !== `${SITE}og/p/${id}.png`) no(`화분 쪽 공유 그림이 그 화분 것이 아님 ${og}`);
   if (pick(/rel="canonical" href="(.*?)"/) !== SITE + p.slice(5, -10)) no("대표 주소가 다름");
   const text = t.slice(t.indexOf('<div id="root">')).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   if (text.length < 300) no(`첫 HTML의 글이 ${text.length}자뿐`);
