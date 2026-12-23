@@ -6,7 +6,7 @@ const data = JSON.parse(readFileSync("src/data/shelf.json", "utf8")) as Shelf;
 const app = readFileSync("src/App.tsx", "utf8");
 const form = app.match(/`(https:\/\/www\.genrank\.com\/[^`]*)\$\{q\.slug\}`/)?.[1];
 if (!form) throw new Error("App.tsx에서 GenRank 질문 주소를 찾지 못했습니다");
-const urls = [...new Set([...data.questions.map((q) => form + q.slug), ...plants.map((p) => p.ref).filter(Boolean), ...[...app.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1])])];
+const urls = [...new Set([...data.questions.map((q) => form + q.slug), ...plants.map((p) => p.ref).filter(Boolean), ...[...app.matchAll(/"(https:[^"]+)"/g)].map((m) => m[1])])];
 const bad: string[] = [], shut: string[] = [];
 async function visit(url: string) {
   const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(20_000) }).catch((e: Error) => ({ status: 0, statusText: e.message }));

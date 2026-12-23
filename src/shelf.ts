@@ -22,40 +22,59 @@ export function tidy(ids: string[]) {
 
 const longest = [...byName].filter(([n]) => n.length >= 2).sort((a, b) => b[0].length - a[0].length);
 const AMBIG = ["돈나무"]; // 금전수(해로움)와 파키라(독성 없음)에 함께 쓰인다
-const NOT_PLANT = /올리브(유|오일|색|그린)/g; // 식물 이름과 같은 글자로 시작하는 다른 말
+// 꽃집과 AI 답에 자주 나오지만 표에 없는 이름. 판정하지 않고 "확인하지 못한 이름"으로만 돌려준다.
+// 백합(Lilium)처럼 ASPCA의 고양이 쪽과 개 쪽 판정이 다른 것, 이름 하나에 여러 종이 걸리는 것이 여기 있다.
+export const UNLISTED = ["백합", "튤립", "수국", "유칼립투스", "칼랑코에", "칼란코에", "국화", "라벤더", "유카", "동양란"];
+const bare = (n: string) => n.replace(/\s/g, "");
+const NOT_PLANT =/올리브(유|오일|색|그린)/g; // 식물 이름과 같은 글자로 시작하는 다른 말
 // "고비"는 "큰 고비입니다", "첫 고비가"처럼 흔한 말이다. 목록처럼 이름만 놓인 때만 식물로 본다:
 // 뒤에 · , ( ) / : ] - 줄바꿈, "및", "와", "과"가 오거나 글이 끝날 때
 const GOBI = /고비(?![^\S\n]*(?:[·,()/:\]\n-]|및|와|과|$))/g;
 
 /** 붙여 넣은 답에서 표에 있는 화분을 나온 순서대로 찾는다. 긴 이름부터 찾아 호접란 속의 접란 같은 것을 따로 세지 않는다.
- *  어느 식물인지 이름만으로 알 수 없는 것은 ask로 돌려준다. 바로 옆 괄호에 맞춘 이름이 있으면 묻지 않는다. */
-export function fromText(text: string): { ids: string[]; ask: string[] } {
+ *  어느 식물인지 이름만으로 알 수 없는 것은 ask로 돌려준다. 바로 옆 괄호에 맞춘 이름이 있으면 묻지 않는다.
+ *  표에 없는 이름(UNLISTED와 more)은 miss로 돌려준다. 표의 이름을 먼저 지우고 찾으므로 "평화의 백합" 속의 백합은 세지 않는다. */
+export function fromText(text: string, more: string[] = []): { ids: string[]; ask: string[]; miss: string[] } {
   let s = text.replace(/[*_`~]/g, "").replace(GOBI, "\0\0").replace(/\\/g, "").replace(/\s/g, "").replace(NOT_PLANT, (m) => "\0".repeat(m.length));
   const hit: { id: string; at: number }[] = [];
   for (const [n, id] of longest) {
     for (let k = s.indexOf(n); k >= 0; k = s.indexOf(n, k)) { hit.push({ id, at: k }); s = s.slice(0, k) + "\0".repeat(n.length) + s.slice(k + n.length); }
   }
   const ask = AMBIG.filter((n) => [...s.matchAll(new RegExp(n, "g"))].some(({ index: k }) => !(s.slice(k - 2, k) === "\0(" || s.slice(k + n.length, k + n.length + 2) === "(\0")));
-  return { ids: tidy([...new Set(hit.sort((a, b) => a.at - b.at).map((h) => h.id))]), ask };
+  const lost: { n: string; at: number }[] = [];
+  for (const n of [...new Set([...UNLISTED, ...more].map(bare))].filter((x) => x.length >= 2 && !AMBIG.includes(x) && !byName.has(x)).sort((a, b) => b.length - a.length)) {
+    const k = s.indexOf(n);
+    if (k >= 0) { lost.push({ n, at: k }); s = s.replaceAll(n, "\0".repeat(n.length)); }
+  }
+  return { ids: tidy([...new Set(hit.sort((a, b) => a.at - b.at).map((h) => h.id))]), ask, miss: lost.sort((a, b) => a.at - b.at).map((l) => l.n) };
+}
+
+/** GenRank가 답에서 뽑았지만 표에 없는 이름 모두 (모든 질문, 모든 주) */
+export const unmatched = (s: Shelf) => [...new Set(s.questions.flatMap((q) => Object.values(q.weeks).flat().flatMap((a) => a.other)))];
+
+/** 찾기 칸에 적은 글자가 표에 없는 이름과 겹치면 그 이름들. 이름에 그 글자가 든 다른 화분만 보이고 끝나지 않게 한다. */
+export function unlisted(find: string, more: string[] = []) {
+  const key = bare(find);
+  return key.length < 2 ? [] : [...new Set([...UNLISTED, ...AMBIG, ...more].map(bare))].filter((n) => !byName.has(n) && (n.includes(key) || key.includes(n)));
 }
 
 /** 답에서 반려동물 이야기를 꺼낸 첫 줄. "반려식물"은 세지 않는다. */
 export function petLine(text: string): string | null {
   for (const raw of text.split(/\n|(?<=[.!?])\s+/)) {
-    const line = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*#>|_`]/g, "").replace(/\s*\[\d+\]/g, "").replace(/\s+\d{1,2}\s*(?=[.,]?\s*$)/, "")
+    const line = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*#>|_`\\]/g, "").replace(/[\p{Extended_Pictographic}️‍]/gu, "").replace(/\s*\[\d+\]/g, "").replace(/\s+\d{1,2}\s*(?=[.,]?\s*$)/, "")
       .replace(/\s+/g, " ").trim().replace(/^(?:[-•·]|\d+[.)])\s*/, "").replace(/\s+([.,])$/, "$1");
     if (/반려동물|반려묘|반려견|애완동물|고양이|강아지|개나 고양|개·고양/.test(line)) return line.length > 110 ? `${line.slice(0, 108)}…` : line;
   }
   return null;
 }
 
-/** 한 질문의 한 주: 많이 불린 순서대로 화분과 부른 AI */
+/** 한 질문의 한 주: 많이 불린 순서대로 화분과 부른 AI. other는 답에 나왔지만 표에 없어 확인하지 못한 이름 */
 export function shelfOf(q: Question, week: string) {
   const answers = q.weeks[week] ?? [];
   const by = new Map<string, string[]>();
   for (const a of answers) for (const id of a.plants) by.set(id, [...(by.get(id) ?? []), a.model]);
   const picks = [...by].map(([id, models]) => ({ plant: plant(id), models })).sort((a, b) => b.models.length - a.models.length || a.plant.name.localeCompare(b.plant.name, "ko"));
-  return { answers, picks, warned: answers.filter((a) => a.pet) };
+  return { answers, picks, warned: answers.filter((a) => a.pet), other: [...new Set(answers.flatMap((a) => a.other))] };
 }
 
 export const latest = (s: Shelf, q: Question) => s.weeks.filter((w) => q.weeks[w]?.length).at(-1)!;
@@ -97,7 +116,12 @@ export function swaps(s: Shelf, q: Question | null, week: string, taken: string[
   return [...new Set([...here, ...rest])].map(plant).filter((p) => p.verdict === "safe" && !taken.includes(p.id));
 }
 
-export type Pet = "cat" | "dog" | "both";
+/** 선반의 화분이 온 곳: 지금 보는 답(here), GenRank가 잰 다른 답(else), 잰 답 어디에도 없음(none) */
+export function origin(s: Shelf, here: string[], id: string): "here" | "else" | "none" {
+  return here.includes(id) ? "here" : record(s, id).named ? "else" : "none";
+}
+
+export type Pet ="cat" | "dog" | "both";
 export const PET: Record<Pet, { who: string; ask: string }> = {
   cat: { who: "고양이", ask: "고양이를 키워요" },
   dog: { who: "강아지", ask: "강아지를 키워요" },

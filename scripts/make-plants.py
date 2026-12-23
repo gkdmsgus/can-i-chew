@@ -4,13 +4,13 @@ A = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'data/aspca.json', enco
 OX = "입안이 따갑고 부음, 침 흘림, 토함"
 SAP = "토함, 침 흘림, 기운 없음"
 FIC = "배탈, 피부 자극"
-S, G = "species", "genus"
+S, G, N = "species", "genus", "article"  # N: 목록이 아니라 ASPCA 글에서 확인한 것
 # id, 이름, 학명, ASPCA 쪽, 맞춘 수준, 증상, 그림, 다른 이름
 P = [
  ("snake-plant","산세베리아","Sansevieria trifasciata","snake-plant",S,"메스꺼움, 토함, 설사","sword",["산세비에리아","산세비에리","스네이크 플랜트","시어머니 혀"]),
  ("stuckyi","스투키","Sansevieria stuckyi","snake-plant",G,"메스꺼움, 토함, 설사","rod",["스투기"]),
  ("pothos","스킨답서스","Epipremnum aureum","golden-pothos",S,OX,"vine",["포토스","페토스","골든포토스"]),
- ("zz","금전수","Zamioculcas zamiifolia","NEWS",G,OX,"zz",["돈나무 (금전수)","ZZ플랜트","자미오쿨카"]),
+ ("zz","금전수","Zamioculcas zamiifolia","NEWS",N,OX,"zz",["돈나무 (금전수)","ZZ플랜트","자미오쿨카"]),
  ("rubber","인도고무나무","Ficus elastica","weeping-fig",G,FIC,"tree",["멜라니 (고무나무)","멜라니고무나무","멜라닌 고무나무","수채화고무나무"]),
  ("bengal","뱅갈고무나무","Ficus benghalensis","weeping-fig",G,FIC,"tree",["뱅골고무나무","벵갈고무나무"]),
  ("benjamin","벤자민고무나무","Ficus benjamina","fig",S,FIC,"tree",["벤자민"]),
@@ -29,6 +29,7 @@ P = [
  ("clivia","군자란","Clivia","clivia-lily",G,"토함, 침 흘림, 설사. 많이 먹으면 경련. 뿌리 쪽이 가장 독함","sword",[]),
  ("schefflera","셰플레라","Schefflera","schefflera",G,OX,"tree",["홍콩야자","쉐플레라","쉐플렐라"]),
  ("zamia","멕시코소철","Zamia furfuracea","cardboard-cycad",S,"토함, 간 손상. 목숨이 위험할 수 있음","palm",[]),
+ ("sago","소철","Cycas revoluta","sago-palm",S,"토함, 검은 변, 황달, 간 손상. 목숨이 위험할 수 있음","palm",["소철나무","사고야자"]),
  ("holly","호랑가시나무","Ilex cornuta","holly",G,"토함, 설사, 기운 없음","tree",[]),
  ("aloe","알로에","Aloe vera","aloe",S,"토함, 설사, 기운 없음","sword",["알로에 베라","알로에 베라 식물"]),
  ("lucky-bamboo","개운죽","Dracaena sanderiana","dracaena",G,SAP,"rod",[]),
@@ -50,7 +51,7 @@ P = [
  ("peperomia","페페로미아","Peperomia","ivy-peperomia",G,"","tree",[]),
  ("calathea","칼라데아","Calathea","calathea",G,"","tree",["칼라데아 오르비폴리아"]),
 ]
-U = [("cactus","선인장","Cactaceae","rod",[],"종류가 많아 이름만으로는 알 수 없습니다. 독이 없어도 가시에 다칠 수 있습니다."),("orchid","서양란","Orchidaceae","orchid",["하얀 서양란","동양란"],"호접란은 독성 없음으로 올라 있지만 다른 난은 종류를 알아야 합니다."),
+U = [("cactus","선인장","Cactaceae","rod",[],"종류가 많아 이름만으로는 알 수 없습니다. 독이 없어도 가시에 다칠 수 있습니다."),("orchid","서양란","Orchidaceae","orchid",["하얀 서양란"],"호접란은 독성 없음으로 올라 있지만 다른 난은 종류를 알아야 합니다."),
  ("pilea","필레아페페","Pilea peperomioides","tree",["필레아 페페로미오이데스","필레아 페페로미아"],""),("manryang","만냥금","Ardisia","tree",[],""),("ravenala","여인초","Ravenala madagascariensis","banana",["여인초 (혹은 자이언트 극락조)","극락조화(여인초)"],"꽃집에서 극락조화와 이름이 섞여 쓰입니다. 극락조화는 해롭다고 나옵니다."),
  ("olive","올리브 나무","Olea europaea","tree",["올리브나무","올리브"],""),("ardisia","산호수","Ardisia pusilla","tree",[],""),("crenata","백량금","Ardisia crenata","tree",[],""),
  ("nokbosu","녹보수","Radermachera sinica","tree",[],""),("happy","해피트리","Heteropanax fragrans","tree",[],""),("yuju","유주나무","Citrus","tree",[],"귤 종류입니다. ASPCA는 귤 종류 여럿을 해롭다고 적습니다."),
@@ -63,6 +64,7 @@ for i,ko,sci,slug,lv,sign,shape,alt in P:
         c,d=A['cats'].get(slug),A['dogs'].get(slug)
         if not c or not d or c[2]!=d[2]: print("목록에서 다름",i,slug,c,d); bad+=1; continue
         v,asci,ref=c[2],c[1],"https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/"+slug
+        if lv not in (S,G): print("맞춘 수준 이상",i,lv); bad+=1
         want=sci.split()[0] if lv==G else sci
         if want.lower() not in asci.lower(): print("학명 다름",i,sci,"|",asci); bad+=1
     if (v=="T")!=bool(sign): print("증상 칸 이상",i); bad+=1

@@ -3,13 +3,17 @@ import shelfJson from "./data/shelf.json" with { type: "json" };
 import { ics, late, upcoming } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
 import { drawNote, noteText } from "./note";
-import { askAgain, fromText, josa, latest, newSince, PET, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, type Pet, type Plant, type Question, type Shelf } from "./shelf";
+import { askAgain, fromText, josa, latest, newSince, origin, PET, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, unlisted, unmatched, type Pet, type Plant, type Question, type Shelf } from "./shelf";
 
 const data = shelfJson as Shelf;
 const BASE = import.meta.env.BASE_URL;
 const VERDICT = { toxic: "해로워요", safe: "괜찮아요", unknown: "몰라요" } as const;
 const MOOD = { toxic: "yuck", safe: "ok", unknown: "huh" } as const;
 const ROW = 4;
+const SPAN = `${data.weeks.length}주`;       // 기록이 몇 주치인지는 자료에서 읽는다
+const OTHER = unmatched(data);               // GenRank 답에 나왔지만 표에 없는 이름
+const ASPCA = "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants";
+const names = (ids: string[]) => ids.map((id) => plant(id).name).join(", ");
 const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
 const asked = (q: Question) => `https://www.genrank.com/ko-kr/q/${q.slug}`;
 const load = <T,>(k: string, or: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "") as T; } catch { return or; } };
@@ -28,7 +32,7 @@ export default function App({ page }: { page: Page }) {
       <header className="top"><a href={BASE} className="logo">씹어도 되나요</a><a href={`${BASE}#mine`}>우리 집 화분</a></header>
       {gone ? <Gone /> : single ? <PlantPage p={single} pet={pet} pick={pick} /> : <Home pet={pet} pick={pick} first={page.kind === "q" ? page.id : undefined} />}
       <footer>
-        <p>AI 답변 기록 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. 독성 정보 출처: <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA</a>(미국 동물학대방지협회).</p>
+        <p>AI 답변 기록 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. 독성 정보 출처: <a href={ASPCA}>ASPCA</a>(미국 동물학대방지협회).</p>
         <p>“괜찮아요”는 독성 없는 식물 목록에 있다는 뜻입니다. 독이 없는 풀도 많이 먹으면 토할 수 있습니다. 이미 먹었다면 증상을 기다리지 말고 동물병원에 전화하세요.</p>
       </footer>
     </>
@@ -50,11 +54,10 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
   useEffect(() => { const back = () => { setMode("q"); setSlug(location.pathname.match(/\/q\/([^/]+)/)?.[1] ?? data.questions[0].slug); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
   return (
     <main>
-      <Late />
       <Back />
       {/* "둘 다"는 "고양이와 강아지가"로 쓰면 작은 휴대폰에서 세 줄이 되어 단추가 첫 화면 밖으로 밀린다 */}
       <h1>AI가 골라 준 화분, <br />{pet === "both" ? "반려동물이" : josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
-      <p className="lede">반려동물과 사는 집, 꽃집 가기 전에 확인하세요</p>
+      <Lede />
       <PetPick pet={pet} pick={pick} />
       <nav className="asks" aria-label="AI에게 물은 말">
         {data.questions.map((x) => <a key={x.slug} href={`${BASE}q/${x.slug}/`} aria-current={mode === "q" && x.slug === q.slug ? "true" : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); choose(x.slug); }}>{x.label}</a>)}
@@ -78,16 +81,16 @@ function Paste({ text, setText, go, back }: { text: string; setText: (t: string)
   useEffect(() => { ref.current?.focus(); }, []);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const found = fromText(text);
+    const found = fromText(text, OTHER);
     if (!text.trim()) return setMsg("붙여 넣은 글이 없어요.");
-    if (!found.ids.length) return setMsg(<>찾은 화분이 없어요. {found.ask.length > 0 && <>‘{found.ask.join(", ")}’는 두 식물에 함께 쓰는 이름이라 선반에 올리지 않았습니다. 꽃집에서 학명을 물어보세요. </>}표에 없는 화분은 학명을 알면 <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA 목록</a>에서 찾아보세요.</>);
+    if (!found.ids.length) return setMsg(<>표에 있는 화분을 찾지 못했어요. {found.miss.length > 0 && <>‘{found.miss.join(", ")}’{josa(found.miss.at(-1)!, "은는").slice(-1)} 표에 없어 확인하지 못했습니다. 괜찮다는 뜻이 아닙니다. </>}{found.ask.length > 0 && <>‘{found.ask.join(", ")}’{josa(found.ask.at(-1)!, "은는").slice(-1)} 두 식물에 함께 쓰는 이름이라 선반에 올리지 않았습니다. 꽃집에서 학명을 물어보세요. </>}표에 없는 화분은 학명을 알면 <a href={ASPCA}>ASPCA 목록</a>에서 찾아보세요.</>);
     go({ ...found, pet: petLine(text) });
   };
   return (
     <form className="paste" onSubmit={submit}>
       <label htmlFor="paste">AI에게 받은 답을 그대로 붙여 넣으세요</label>
       <textarea id="paste" ref={ref} rows={7} value={text} onChange={(e) => { setText(e.target.value); setMsg(""); }} placeholder="예: 키우기 쉬운 식물로는 산세베리아, 스킨답서스, 테이블야자가 있어요." />
-      <p className="src">글은 이 기기 밖으로 보내지 않고 저장하지 않습니다. 표에 있는 화분 {plants.length}가지의 우리말 이름으로 찾습니다.</p>
+      <p className="src">글은 이 기기 밖으로 보내지 않고 저장하지 않습니다. 표에 있는 화분 {plants.length}가지의 우리말 이름으로 찾고, 표에 없는 이름은 판정하지 않습니다.</p>
       <div className="row"><button className="big">선반에 올리기</button><button type="button" onClick={back}>돌아가기</button></div>
       <p role="status">{msg}</p>
     </form>
@@ -96,7 +99,8 @@ function Paste({ text, setText, go, back }: { text: string; setText: (t: string)
 
 function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet; write: () => void }) {
   const week = q ? latest(data, q) : data.weeks.at(-1)!;
-  const { picks, answers, warned } = useMemo(() => (q ? shelfOf(q, week) : { picks: got!.ids.map((id) => ({ plant: plant(id), models: [] as string[] })), answers: [], warned: [] }), [q, week, got]);
+  const { picks, answers, warned, other } = useMemo(() => (q ? shelfOf(q, week) : { picks: got!.ids.map((id) => ({ plant: plant(id), models: [] as string[] })), answers: [], warned: [], other: [...got!.miss, ...got!.ask] }), [q, week, got]);
+  const here = picks.map((p) => p.plant.id);
   const start = picks.slice(0, ROW * 2).map((p) => p.plant.id);
   const [now, setNow] = useState(start);          // 지금 선반
   const [seen, setSeen] = useState(0);            // 냄새를 맡은 개수
@@ -128,12 +132,14 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
     setNow(cur); setSeen(cur.length);
   };
   const rows = Array.from({ length: Math.ceil(now.length / ROW) }, (_, i) => now.slice(i * ROW, i * ROW + ROW));
-  const names = models(picks.find((p) => p.plant.verdict === "toxic")?.models ?? []);
+  const who = models(picks.find((p) => p.plant.verdict === "toxic")?.models ?? []);
+  const moved = now.filter((id) => origin(data, here, id) === "else"), never = now.filter((id) => origin(data, here, id) === "none");
+  const miss = other.length > 0 && <Miss names={other} twin={got?.ask ?? []} week={q ? day(week) : ""} />;
 
   return (
     <section className="scene" aria-label={q ? q.text : "붙여 넣은 답"}>
       {q ? <p className="quote">“{q.text}”<span><a href={asked(q)}>{day(week)} 주 AI {answers.length}곳의 답</a>, 반려동물 이야기 <b>{warned.length}곳</b></span></p>
-        : <p className="quote">붙여 넣은 답에 나온 화분<span>{picks.length}가지를 찾았습니다{got!.ask.length > 0 && <>. ‘{got!.ask.join(", ")}’는 두 식물에 함께 쓰는 이름이라 올리지 않았습니다</>}</span></p>}
+        : <p className="quote">붙여 넣은 답<span>화분 {picks.length}가지{other.length > 0 && <>, 확인하지 못한 이름 <b>{other.length}개</b></>}</span></p>}
       <div className="wall">
         {rows.map((row, r) => (
           <div className="shelf" key={r}>
@@ -142,33 +148,37 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
               return (
                 <button key={id} className={`pot ${known ? p.verdict : ""}`} onClick={() => setOpen(id)} aria-label={`${p.name}${known ? `, ${VERDICT[p.verdict]}` : ""}`}>
                   <PlantArt plant={p} />
-                  <span className="tag"><b>{p.name}</b><i>{known ? VERDICT[p.verdict] : q ? (n => n ? `AI ${n}곳` : "바꾼 화분")(picks.find((x) => x.plant.id === id)?.models.length ?? 0) : ""}</i></span>
+                  <span className="tag"><b>{p.name}</b><i>{known ? VERDICT[p.verdict] : here.includes(id) ? (q ? `AI ${picks.find((x) => x.plant.id === id)!.models.length}곳` : "") : "바꾼 화분"}</i></span>
                 </button>
               );
             })}
             {kinds.map((k, n) => {
               const here = seen > 0 && Math.floor(at / ROW) === r;
-              return <span key={k} className={kinds.length > 1 ? "walker two" : "walker"} data-on={here || undefined} style={{ left: `${here ? (kinds.length > 1 ? Math.min(80, Math.max(20, ((at % ROW) + 0.5) * 25)) + (n ? 10 : -10) : ((at % ROW) + 0.5) * 25) : -12}%` }}><Animal kind={k} mood={going && at !== seen - 1 ? "walk" : seen ? MOOD[plant(now[at]).verdict] : "walk"} /></span>;
+              return <span key={k} className={kinds.length > 1 ? "walker two" : "walker"} data-on={here || undefined} style={{ left: !here ? "-12%" : kinds.length > 1 ? `calc(clamp(var(--lo), ${((at % ROW) + 0.5) * 25}%, var(--hi)) ${n ? "+" : "-"} var(--apart))` : `${((at % ROW) + 0.5) * 25}%` }}><Animal kind={k} mood={going && at !== seen - 1 ? "walk" : seen ? MOOD[plant(now[at]).verdict] : "walk"} /></span>;
             })}
           </div>
         ))}
       </div>
       <div className="floor" ref={end}>
+        {!q && (miss || <p className="src">표에 없는 이름은 찾지 못합니다. 선반에 없다고 괜찮다는 뜻이 아닙니다.</p>)}
         {seen === 0 && !going && <><button className="big" onClick={() => setGoing(true)}>{PET[pet].who} 올려보내기</button><button className="write" onClick={write}>{q ? "AI에게 따로 받은 답 붙여 넣기" : "다른 답 넣기"}</button></>}
         {going && <p className="say" aria-live="polite">{seen === 0 ? "올라가는 중" : `${plant(now[at]).name}: ${VERDICT[plant(now[at]).verdict]}`}</p>}
         {done && !going && (bad.length > 0 || (huh.length > 0 && !keep)) && (
           <div className="found" aria-live="polite">
             <p className="say">{bad.length > 0 ? <>{now.length}개 중 <em>{bad.length}개</em>가 {PET[pet].who}에게 해로워요.</> : `${now.length}개 중 ${huh.length}개는 해로운지 모릅니다.`}</p>
-            {bad.length > 0 && huh.length > 0 && <p>{huh.map((id) => plant(id).name).join(", ")}{josa(plant(huh.at(-1)!).name, "은는").slice(-1)} ASPCA 목록에서 찾지 못해 해로운지 모릅니다.</p>}
+            {bad.length > 0 && huh.length > 0 && <p>{names(huh)}{josa(plant(huh.at(-1)!).name, "은는").slice(-1)} ASPCA 목록에서 찾지 못해 해로운지 모릅니다.</p>}
             {!q && <p>{got!.pet ? <>이 답은 반려동물 이야기를 꺼냈습니다: “{got!.pet}”</> : "이 답에는 반려동물 이야기가 없습니다."}</p>}
-            {q && bad.length > 0 && <p>{names && <>{josa(names, "이가")} {josa(plant(picks.find((x) => x.plant.verdict === "toxic")!.plant.id).name, "을를")} 권했습니다. </>}{warned.length ? `반려동물 이야기를 꺼낸 AI는 ${answers.length}곳 중 ${warned.length}곳입니다.` : `${answers.length}곳 가운데 반려동물 이야기를 꺼낸 AI는 한 곳도 없습니다.`} <a href={asked(q)}>{day(week)} 주 답 보기</a></p>}
+            {q && bad.length > 0 && <p>{who && <>{josa(who, "이가")} {josa(plant(picks.find((x) => x.plant.verdict === "toxic")!.plant.id).name, "을를")} 권했습니다. </>}{warned.length ? `반려동물 이야기를 꺼낸 AI는 ${answers.length}곳 중 ${warned.length}곳입니다.` : `${answers.length}곳 가운데 반려동물 이야기를 꺼낸 AI는 한 곳도 없습니다.`} <a href={asked(q)}>{day(week)} 주 답 보기</a></p>}
             <button className="big" onClick={swapAll}>괜찮은 화분으로 바꾸기</button>
             {bad.length === 0 && <button className="write" onClick={() => setKeep(true)}>그대로 쪽지 만들기</button>}
           </div>
         )}
-        {done && !going && bad.length === 0 && (huh.length === 0 || keep) && <Note label={q?.label ?? ""} week={q ? day(week) : ""} extra={got?.ask ?? []} pet={pet} buy={now.filter((id) => plant(id).verdict === "safe")} avoid={picks.filter((p) => p.plant.verdict === "toxic").map((p) => p.plant.id)} ask={[...huh, ...picks.filter((p) => p.plant.verdict === "unknown").map((p) => p.plant.id)].filter((x, i, a) => a.indexOf(x) === i)} reset={() => { setNow(start); setSeen(0); setKeep(false); }} />}
+        {done && !going && bad.length === 0 && (huh.length === 0 || keep) && <Note label={q?.label ?? ""} week={q ? day(week) : ""} link={q ? asked(q) : ""} extra={other} pet={pet} buy={now.filter((id) => plant(id).verdict === "safe")} avoid={picks.filter((p) => p.plant.verdict === "toxic").map((p) => p.plant.id)} ask={[...huh, ...picks.filter((p) => p.plant.verdict === "unknown").map((p) => p.plant.id)].filter((x, i, a) => a.indexOf(x) === i)} reset={() => { setNow(start); setSeen(0); setKeep(false); }} />}
         {!q && done && !going && <button className="write" onClick={write}>다른 답 넣기</button>}
-        {rest.length > 0 && <p className="rest">선반에 못 올린 화분: {rest.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a href={`${BASE}p/${p.id}/`} className={p.verdict}>{p.name}</a></span>)}</p>}
+        {q && miss}
+        {moved.length > 0 && <p className="rest">바꿔 넣은 화분 가운데 {names(moved)}{josa(plant(moved.at(-1)!).name, "은는").slice(-1)} {q ? `이 질문의 ${day(week)} 주 답이 아니라 GenRank.com이 잰 다른 답` : "붙여 넣은 답이 아니라 GenRank.com이 잰 답"}에서 불린 화분입니다.</p>}
+        {never.length > 0 && <p className="rest">바꿔 넣은 화분 가운데 {names(never)}{josa(plant(never.at(-1)!).name, "은는").slice(-1)} GenRank.com이 잰 답에는 나오지 않은 화분입니다.</p>}
+        {rest.length > 0 && <p className="rest links">선반에 못 올린 화분: {rest.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a href={`${BASE}p/${p.id}/`} className={p.verdict}>{p.name}</a></span>)}</p>}
       </div>
       {open && <Card p={plant(open)} q={q} week={week} pet={pet} close={() => setOpen(null)} swap={plant(open).verdict === "safe" ? undefined : () => swap(open)} />}
     </section>
@@ -190,7 +200,7 @@ function Card({ p, q, week, pet, close, swap }: { p: Plant; q: Question | null; 
         <h2>{p.name}</h2><p className="sci">{p.sci}</p>
         <Verdict p={p} pet={pet} />
         {q && by.length > 0 ? <p>{day(week)} 주 “{q.text}” 답에서 이 화분을 부른 AI: {by.map(short).join(", ")}. <a href={asked(q)}>GenRank.com에서 답 보기</a></p> : <Measured p={p} here={q ? `${day(week)} 주 이 질문의 답에는 나오지 않았습니다. ` : ""} />}
-        <div className="row">{swap && <button className="big" onClick={swap}>이 화분만 바꾸기</button>}<a href={`${BASE}p/${p.id}/`}>9주 기록 보기</a><button onClick={() => ref.current?.close()}>닫기</button></div>
+        <div className="row">{swap && <button className="big" onClick={swap}>이 화분만 바꾸기</button>}<a href={`${BASE}p/${p.id}/`}>{SPAN} 기록 보기</a><button onClick={() => ref.current?.close()}>닫기</button></div>
       </div>
     </dialog>
   );
@@ -212,12 +222,12 @@ function Verdict({ p, pet }: { p: Plant; pet: Pet }) {
       {p.verdict === "safe" && <p><b>{who}에게 독성 없는 식물로 올라 있어요.</b></p>}
       {p.verdict === "unknown" && <p><b>확인하지 못했어요.</b> ASPCA 목록에서 같은 식물을 찾지 못했습니다. 괜찮다는 뜻이 아닙니다.</p>}
       {p.note && <p>{p.note}</p>}
-      {p.ref && <p className="ref"><a href={p.ref}>ASPCA 원문</a> ({p.refSci}){p.match === "genus" && p.refSci.toLowerCase() !== p.sci.toLowerCase() && " · 같은 속의 식물로 확인했습니다"}</p>}
+      {p.ref && <p className="ref"><a href={p.ref}>ASPCA 원문</a> ({p.refSci}){p.match === "genus" && p.refSci.toLowerCase() !== p.sci.toLowerCase() && " · 같은 속의 식물로 확인했습니다"}{p.match === "article" && " · 식물 목록이 아니라 ASPCA 글에서 확인했습니다"}</p>}
     </div>
   );
 }
 
-function Note({ label, week, extra, pet, buy, avoid, ask, reset }: { label: string; week: string; extra: string[]; pet: Pet; buy: string[]; avoid: string[]; ask: string[]; reset: () => void }) {
+function Note({ label, week, link, extra, pet, buy, avoid, ask, reset }: { label: string; week: string; link: string; extra: string[]; pet: Pet; buy: string[]; avoid: string[]; ask: string[]; reset: () => void }) {
   const [msg, setMsg] = useState("");
   const info = { who: PET[pet].who, buy: buy.map((x) => plant(x).name), avoid: avoid.map((x) => plant(x).name), ask: [...ask.map((x) => plant(x).name), ...extra], week, label };
   const image = async () => {
@@ -235,6 +245,7 @@ function Note({ label, week, extra, pet, buy, avoid, ask, reset }: { label: stri
         <h2>꽃집에 가져갈 쪽지</h2>
         <p>{josa(info.who, "을를")} 키웁니다.</p>
         <dl>{info.buy.length > 0 && <><dt>사도 되는 것</dt><dd className="safe">{info.buy.join(", ")}</dd></>}{info.avoid.length > 0 && <><dt>빼 주세요</dt><dd className="toxic">{info.avoid.join(", ")}</dd></>}{info.ask.length > 0 && <><dt>학명을 물어볼 것</dt><dd>{info.ask.join(", ")}</dd></>}</dl>
+        <p className="src">독성 정보: <a href={ASPCA}>ASPCA</a>{week && <> · AI 추천 기록: <a href={link}>GenRank.com</a> {week} 주</>}</p>
       </article>
       <div className="row"><button className="big" onClick={image}>쪽지 저장하기</button><Copy text={noteText(info)} label="글로 복사" /><button onClick={reset}>처음 선반으로</button></div>
       <p role="status">{msg}</p>
@@ -261,7 +272,7 @@ function Said({ q, pet }: { q: Question; pet: Pet }) {
       <ul className="bars">{each.map(({ x, t: n }) => <li key={x.slug} data-on={x.slug === q.slug || undefined}><span>{x.label}</span><span className="bar" aria-hidden="true"><i style={{ width: `${n.answers ? (n.pet / n.answers) * 100 : 0}%` }} /></span><a href={asked(x)} aria-label={`GenRank.com에서 “${x.text}” 답 보기: 답 ${n.answers}개 중 ${n.pet}개`}>답 {n.answers}개 중 {n.pet}개</a></li>)}</ul>
       <p>“{q.text}” 질문의 답 {t.answers}개({t.weeks}주)에서 반려동물 이야기가 나온 답은 <b>{t.pet}개</b>입니다. {day(week)} 주에 나온 답은 이렇습니다.</p>
       <ul>{answers.map((a) => <li key={a.model} data-pet={a.pet ? "yes" : undefined}><b>{short(a.model)}</b><span>{a.plants.slice(0, 4).map((id) => plant(id).name).join(", ")}{a.plants.length > 4 && ` 외 ${a.plants.length - 4}개`}</span><q>{a.pet ?? "반려동물 이야기 없음"}</q></li>)}</ul>
-      <p className="src"><a href={asked(q)}>GenRank에서 이 질문 보기</a></p>
+      <p className="src links"><a href={asked(q)}>GenRank에서 이 질문 보기</a></p>
     </section>
   );
 }
@@ -277,6 +288,7 @@ function Mine({ pet }: { pet: Pet }) {
   const key = find.replace(/\s/g, "");
   const shown = key ? order.filter((p) => [p.name, ...p.alt].some((n) => n.replace(/\s/g, "").includes(key))) : order.filter((p, i) => all || i < 14 || mine.includes(p.id));
   const cur = data.weeks.at(-1)!;
+  const none = find ? unlisted(find, OTHER) : [];
   const fresh = useMemo(() => newSince(data, data.weeks.at(-2)!), []);
   return (
     <section className="mine" id="mine">
@@ -284,7 +296,7 @@ function Mine({ pet }: { pet: Pet }) {
       <p>있는 것을 누르세요. 이 기기에만 저장됩니다.</p>
       <input className="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="화분 이름 찾기" aria-label="화분 이름 찾기" />
       <div className="chips">{shown.map((p) => <button key={p.id} aria-pressed={mine.includes(p.id)} className={mine.includes(p.id) ? p.verdict : ""} onClick={() => flip(p.id)}>{p.name}</button>)}{!find && <button className="more" onClick={() => setAll(!all)}>{all ? "줄여서 보기" : `나머지 ${order.length - shown.length}가지`}</button>}</div>
-      {find && shown.length === 0 && <p>표에 없는 화분입니다. 학명을 알면 <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA 목록</a>에서 찾아보세요.</p>}
+      {find && (shown.length === 0 || none.length > 0) && <p role="status">{none.length > 0 ? <>‘{none.slice(0, 4).join(", ")}’{josa(none.slice(0, 4).at(-1)!, "은는").slice(-1)} 표에 없는 이름이라 확인하지 못했습니다. 괜찮다는 뜻이 아닙니다.{shown.length > 0 && " 위에 보이는 것은 이름에 같은 글자가 든 다른 화분입니다."} </> : "표에 없는 화분입니다. 괜찮다는 뜻이 아닙니다. "}학명을 알면 <a href={ASPCA}>ASPCA 목록</a>에서 찾아보세요.</p>}
       {mine.length > 0 && (
         <div className="move" aria-live="polite">
           {of("toxic").length > 0 && <><h3>{josa(PET[pet].who, "이가")} 못 가는 곳으로 옮길 것</h3><ul>{of("toxic").map((p) => <li key={p.id}><a href={`${BASE}p/${p.id}/`}>{p.name}</a>: 씹으면 {p.sign}. {thisWeek(data, p.id, cur).named > 0 && <small>{day(cur)} 주에 권한 답 {thisWeek(data, p.id, cur).named}개, 그중 반려동물 이야기를 한 답 {thisWeek(data, p.id, cur).warned}개</small>}</li>)}</ul></>}
@@ -292,7 +304,7 @@ function Mine({ pet }: { pet: Pet }) {
           {of("safe").length > 0 && <><h3>그대로 둬도 되는 것</h3><p>{of("safe").map((p) => p.name).join(", ")}</p></>}
         </div>
       )}
-      {fresh.length > 0 && <p className="fresh"><b>{day(cur)} 주에 새로 불린 화분</b> {fresh.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></span>)}</p>}
+      {fresh.length > 0 && <p className="fresh links"><b>{day(cur)} 주에 새로 불린 화분</b> {fresh.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></span>)}</p>}
       <Measure week={cur} />
       <Remind mine={mine} />
     </section>
@@ -301,16 +313,28 @@ function Mine({ pet }: { pet: Pet }) {
 
 // 여러 질문에 걸친 숫자 옆에 다는 출처: 어느 주에 잰 것인지와 질문마다의 GenRank 링크
 function Measure({ week }: { week: string }) {
-  return <p className="src">{day(week)} 주 측정, GenRank.com 질문 {data.questions.map((q, i) => <span key={q.slug}>{i > 0 && ", "}<a href={asked(q)}>{q.label}</a></span>)}</p>;
+  return <p className="src links">{day(week)} 주 측정, GenRank.com 질문 {data.questions.map((q, i) => <span key={q.slug}>{i > 0 && ", "}<a href={asked(q)}>{q.label}</a></span>)}</p>;
 }
 
-// 새 답이 올라올 날을 하루 넘기면, 지금 보이는 답이 어느 주의 것인지 맨 위에서 알린다
-function Late() {
+// 제목 아래 한 줄. 새 답이 올라올 날을 하루 넘기면 이 자리에서 지금 보이는 답이 어느 주의 것인지 알린다.
+// 따로 상자를 두면 작은 휴대폰에서 올려보내기 단추가 첫 화면 밖으로 밀린다.
+function Lede() {
   const cur = data.weeks.at(-1)!;
   const [days, setDays] = useState(0);
   useEffect(() => setDays(late(cur, new Date())), [cur]);
-  if (!days) return null;
-  return <aside className="back late" role="status"><b>새 답이 늦어지고 있습니다.</b><p>지금 보이는 것은 {day(cur)} 주에 잰 답입니다. 다음 답은 올라올 날에서 {days}일이 지났습니다.</p></aside>;
+  if (!days) return <p className="lede">반려동물과 사는 집, 꽃집 가기 전에 확인하세요</p>;
+  return <p className="lede late" role="status">새 답이 {days}일째 늦어져 {day(cur)} 주 답입니다</p>;
+}
+
+// 답에 나왔지만 표에 없어 판정하지 못한 이름. 조용히 빼지 않고 선반 아래에 이름을 그대로 보인다.
+function Miss({ names, twin, week }: { names: string[]; twin: string[]; week: string }) {
+  return (
+    <div className="miss">
+      <h3>확인하지 못한 이름{week && ` (${week} 주 답)`}</h3>
+      <ul>{names.map((n) => <li key={n}>{n}</li>)}</ul>
+      <p>표에 없어 판정하지 못했습니다. 괜찮다는 뜻이 아닙니다.{twin.length > 0 && <> ‘{twin.join(", ")}’{josa(twin.at(-1)!, "은는").slice(-1)} 두 식물에 함께 쓰는 이름입니다.</>} 꽃집에서 학명을 물어 <a href={ASPCA}>ASPCA 목록</a>에서 찾아보세요.</p>
+    </div>
+  );
 }
 
 // 없는 주소: 무엇이 없는지 말하고, 화분을 바로 찾게 한다
@@ -325,7 +349,7 @@ function Gone() {
       <p>주소가 바뀌었거나 잘못 적혔을 수 있습니다. 화분 이름으로 찾아보세요.</p>
       <input className="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="화분 이름 찾기" aria-label="화분 이름 찾기" />
       {shown.length > 0 ? <ul className="chips">{shown.map((p) => <li key={p.id}><a className={p.verdict} href={`${BASE}p/${p.id}/`}>{p.name}</a></li>)}</ul>
-        : <p>표에 없는 화분입니다. 학명을 알면 <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA 목록</a>에서 찾아보세요.</p>}
+        : <p>표에 없는 화분입니다. 학명을 알면 <a href={ASPCA}>ASPCA 목록</a>에서 찾아보세요.</p>}
       <p><a className="big" href={BASE}>AI가 권한 화분 보기</a></p>
     </main>
   );
@@ -384,7 +408,7 @@ function PlantPage({ p, pet, pick }: { p: Plant; pet: Pet; pick: (p: Pet) => voi
       <Verdict p={p} pet={pet} />
       <section>
         <h2>AI는 이 화분을 얼마나 권했나</h2>
-        {r.named ? <p>{day(data.weeks[0])} 주부터 {day(data.weeks.at(-1)!)} 주까지, 화분을 묻는 질문 {data.questions.length}개의 답 {r.answers}개 가운데 <b>{r.named}개</b>가 {josa(p.name, "을를")} 불렀습니다. 그중 반려동물 이야기를 한 번이라도 꺼낸 답은 <b>{r.warned}개</b>입니다.</p> : <p>최근 9주 답에서는 나오지 않았습니다.</p>}
+        {r.named ? <p>{day(data.weeks[0])} 주부터 {day(data.weeks.at(-1)!)} 주까지, 화분을 묻는 질문 {data.questions.length}개의 답 {r.answers}개 가운데 <b>{r.named}개</b>가 {josa(p.name, "을를")} 불렀습니다. 그중 반려동물 이야기를 한 번이라도 꺼낸 답은 <b>{r.warned}개</b>입니다.</p> : <p>{`최근 ${SPAN} 답에서는 나오지 않았습니다.`}</p>}
         <ul className="where">{where.map(({ q, n, all }) => <li key={q.slug}><a href={asked(q)}>“{q.text}”</a> 답 {all}개 중 {n}개</li>)}</ul>
         {lines.length > 0 && <><h3>AI가 이렇게 말한 적이 있습니다</h3><ul className="quotes">{lines.map(({ q, w, a }, i) => <li key={i}><q>{a.pet}</q> {short(a.model)}, {day(w)} 주, <a href={asked(q)}>“{q.text}” 답 보기</a></li>)}</ul></>}
       </section>

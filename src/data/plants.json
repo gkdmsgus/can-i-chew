@@ -54,7 +54,7 @@
   "name": "금전수",
   "sci": "Zamioculcas zamiifolia",
   "verdict": "toxic",
-  "match": "genus",
+  "match": "article",
   "refSci": "Zamioculcas spp.",
   "ref": "https://www.aspca.org/news/these-houseplants-can-cause-trouble-your-pets",
   "sign": "입안이 따갑고 부음, 침 흘림, 토함",
@@ -345,6 +345,22 @@
   "sign": "토함, 간 손상. 목숨이 위험할 수 있음",
   "shape": "palm",
   "alt": [],
+  "note": ""
+ },
+ {
+  "id": "sago",
+  "name": "소철",
+  "sci": "Cycas revoluta",
+  "verdict": "toxic",
+  "match": "species",
+  "refSci": "Cycas revoluta, zamia species",
+  "ref": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/sago-palm",
+  "sign": "토함, 검은 변, 황달, 간 손상. 목숨이 위험할 수 있음",
+  "shape": "palm",
+  "alt": [
+   "소철나무",
+   "사고야자"
+  ],
   "note": ""
  },
  {
@@ -660,8 +676,7 @@
   "sign": "",
   "shape": "orchid",
   "alt": [
-   "하얀 서양란",
-   "동양란"
+   "하얀 서양란"
   ],
   "note": "호접란은 독성 없음으로 올라 있지만 다른 난은 종류를 알아야 합니다."
  },

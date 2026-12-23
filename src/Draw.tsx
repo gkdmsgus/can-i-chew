@@ -37,6 +37,8 @@ const ONLY: Record<string, () => ReactNode> = {
     {[[-14, 72], [16, 64]].map(([a, l], i) => { const [x, y] = point(50, 92, a, l); return <g key={i}><path d={`M50 92L${x} ${y}`} stroke={G[3]} strokeWidth="2.2" /><Heart x={x} y={y + 2} s={1.25} a={a + 180} c="#c4373f" /><path d={`M${x} ${y - 2}L${point(x, y - 2, a + 18, 13).join(" ")}`} stroke="#f2cf4a" strokeWidth="3.2" strokeLinecap="round" /></g>; })}</>,
   // 아레카야자: 노란 줄기가 여럿 올라오고 연두빛 잎이 넓게 휜다
   areca: () => <>{[-10, 0, 9].map((a) => <path key={a} d={`M50 92L${point(50, 92, a, 26).join(" ")}`} stroke="#d8b84a" strokeWidth="3" strokeLinecap="round" />)}{[-52, 50, -30, 28, -10, 9].map((a, i) => <Frond key={a} a={a} l={70} c={["#6fae5a", "#86bf68", "#5c9c4c"][i % 3]} />)}</>,
+  // 소철: 굵고 짧은 밑동에서 빳빳하고 짙은 잎이 둥글게 퍼진다 (멕시코소철, 야자와 한 선반에 놓여도 가려 보이게)
+  sago: () => <><path d="M50 90V66" stroke="#6b4a2e" strokeWidth="13" strokeLinecap="round" /><g transform="translate(0 -22)">{[-66, 62, -42, 38, -20, 17, 0].map((a, i) => <Frond key={a} a={a} l={46} c={["#1f5a3c", "#2a6b47", "#174a31"][i % 3]} n={9} from={2} spread={74} leaf={14} />)}</g></>,
   // 켄차야자: 가늘고 긴 줄기 끝에서 잎이 아래로 늘어진다
   kentia: () => <>{[-38, 34, -19, 15, -2].map((a, i) => <Frond key={a} a={a} l={80} c={["#2f6b48", "#3c7d55", "#285e40"][i % 3]} n={11} from={5} spread={66} leaf={21} />)}</>,
 };

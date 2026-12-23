@@ -1,4 +1,4 @@
-// GenRank에서 화분 질문의 9주 답변을 받아 화면에 쓸 만큼만 남긴다. 키는 환경 변수에서만 읽는다.
+// GenRank에서 화분 질문의 최근 LAST주 답변을 받아 화면에 쓸 만큼만 남긴다. 키는 환경 변수에서만 읽는다.
 // 받은 원문은 data/에 두고 저장소에는 올리지 않는다. 이미 받은 주는 다시 부르지 않는다.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { idOf, petLine, tidy, type Answer, type Shelf } from "../src/shelf.ts";

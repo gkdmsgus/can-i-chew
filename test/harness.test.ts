@@ -44,6 +44,14 @@ test("문구: 빈말, 이모지, 채점하는 쪽에 하는 말이 없다", () =
     assert.ok(!/심사위원|만점|높은 점수/.test(read(f)), `${f}에 채점하는 쪽에 하는 말`);
   }
 });
+test("사실: 기록이 몇 주치인지 화면과 쪽 설명에 숫자로 박아 두지 않는다", () => {
+  for (const f of ["src/App.tsx", "scripts/pages.ts"]) assert.deepEqual(read(f).match(/\d+주(?! 전)/g) ?? [], [], `${f}: 주 수는 data.weeks.length에서 읽는다`);
+});
+test("설명서: 화면에 뜨는 글의 자리로 적은 줄에 정말 그 글이 있다", () => {
+  const rows = [...read("README.md").matchAll(/\| “(.+?)”.*\| `(src\/[\w.]+):(\d+)` \|/g)];
+  assert.ok(rows.length >= 6, "표를 찾지 못했다");
+  for (const [, say, file, n] of rows) assert.ok((say.match(/[가-힣]{3,}/g) ?? []).some((w) => read(file).split("\n")[Number(n) - 1].includes(w)), `${file}:${n}에 “${say}”가 없다. 줄 번호를 고친다`);
+});
 test("디자인: 화면 코드에 색 값을 적지 않는다", () => assert.ok(!/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/i.test(read("src/App.tsx"))));
 test("디자인: 글자와 바탕의 명암비가 4.5 이상", () => {
   const v = Object.fromEntries([...read("src/style.css").matchAll(/--([\w-]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));

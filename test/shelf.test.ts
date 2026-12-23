@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { askAgain, fromText, idOf, josa, latest, newSince, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, type Question, type Shelf } from "../src/shelf.ts";
+import { askAgain, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
 import { noteText } from "../src/note.ts";
 import { ics, late, nextLook, upcoming } from "../src/calendar.ts";
 
@@ -63,9 +63,9 @@ test("질문마다 센 답의 합이 전체와 맞는다", () => {
   assert.equal(answers, record(data, plants[0].id).answers);
 });
 test("붙여 넣은 답에서 화분 이름을 나온 순서대로 찾는다", () => {
-  assert.deepEqual(fromText(""), { ids: [], ask: [] });
-  assert.deepEqual(fromText("오늘 날씨가 좋네요"), { ids: [], ask: [] });
-  assert.deepEqual(fromText("1. **스킨 답서스**: 튼튼해요\n2. 몬스테라\n3. 스킨답서스 또"), { ids: ["pothos", "monstera"], ask: [] }, "띄어쓰기가 달라도 한 번만");
+  assert.deepEqual(fromText(""), { ids: [], ask: [], miss: [] });
+  assert.deepEqual(fromText("오늘 날씨가 좋네요"), { ids: [], ask: [], miss: [] });
+  assert.deepEqual(fromText("1. **스킨 답서스**: 튼튼해요\n2. 몬스테라\n3. 스킨답서스 또"), { ids: ["pothos", "monstera"], ask: [], miss: [] }, "띄어쓰기가 달라도 한 번만");
   assert.deepEqual(fromText("호접란을 추천해요").ids, ["phalaenopsis"], "호접란 속의 접란을 따로 세지 않는다");
   assert.deepEqual(fromText("고무나무(뱅갈고무나무)").ids, ["bengal"], "자세한 이름이 있으면 뭉뚱그린 이름은 뺀다");
   assert.deepEqual(fromText("극락조 \\(여인초\\)").ids, ["strelitzia", "ravenala"], "마크다운 역슬래시");
@@ -76,12 +76,12 @@ test("붙여 넣은 답에서 화분 이름을 나온 순서대로 찾는다", (
   assert.deepEqual(fromText("- 고비·부처손: 습한 곳\n- 고비 및 부처손 (양치류)\n- 고비\n- **고비** (Osmunda)").ids, ["osmunda", "selaginella"], "목록에 놓인 고비");
 });
 test("돈나무는 어느 식물인지 모르면 학명을 물어볼 것으로 둔다", () => {
-  assert.deepEqual(fromText("돈나무가 좋아요"), { ids: [], ask: ["돈나무"] });
-  assert.deepEqual(fromText("돈나무 (파키라)"), { ids: ["pachira"], ask: [] });
-  assert.deepEqual(fromText("금전수(돈나무)와 파키라"), { ids: ["zz", "pachira"], ask: [] });
-  assert.deepEqual(fromText("금전수, 그리고 돈나무"), { ids: ["zz"], ask: ["돈나무"] });
-  assert.deepEqual(fromText("1. **금전수** (돈나무): 물을 적게"), { ids: ["zz"], ask: [] }, "마크다운 굵게");
-  assert.deepEqual(fromText("**돈나무** (파키라)와 `스킨답서스`"), { ids: ["pachira", "pothos"], ask: [] }, "마크다운 굵게와 코드");
+  assert.deepEqual(fromText("돈나무가 좋아요"), { ids: [], ask: ["돈나무"], miss: [] });
+  assert.deepEqual(fromText("돈나무 (파키라)"), { ids: ["pachira"], ask: [], miss: [] });
+  assert.deepEqual(fromText("금전수(돈나무)와 파키라"), { ids: ["zz", "pachira"], ask: [], miss: [] });
+  assert.deepEqual(fromText("금전수, 그리고 돈나무"), { ids: ["zz"], ask: ["돈나무"], miss: [] });
+  assert.deepEqual(fromText("1. **금전수** (돈나무): 물을 적게"), { ids: ["zz"], ask: [], miss: [] }, "마크다운 굵게");
+  assert.deepEqual(fromText("**돈나무** (파키라)와 `스킨답서스`"), { ids: ["pachira", "pothos"], ask: [], miss: [] }, "마크다운 굵게와 코드");
 });
 test("받아 둔 원문에서 GenRank가 뽑은 화분을 거의 다 찾는다", { skip: !existsSync("data") && "data/가 없는 곳(새 워크트리, CI)" }, () => {
   let want = 0, got = 0;
@@ -135,4 +135,46 @@ test("인용문에서 목록 기호와 각주 번호를 지운다", () => {
   assert.equal(petLine("- 반려동물이 있다면 주의하세요 1 ."), "반려동물이 있다면 주의하세요.");
   assert.equal(petLine("반려동물에게 유해할 수 있으니 주의해야 합니다.[5] [10]"), "반려동물에게 유해할 수 있으니 주의해야 합니다.");
   assert.equal(petLine("3. 고양이가 잎을 씹지 않게 두세요"), "고양이가 잎을 씹지 않게 두세요");
+});
+test("표에 없는 이름은 조용히 빼지 않고 확인하지 못한 이름으로 돌려준다", () => {
+  const got = fromText("개업 선물로는 호접란, 백합, 돈나무, 스투키, 여인초가 좋습니다. 소철도 인기예요.");
+  assert.deepEqual(got, { ids: ["phalaenopsis", "stuckyi", "ravenala", "sago"], ask: ["돈나무"], miss: ["백합"] });
+  assert.equal(plant("sago").verdict, "toxic"); assert.match(plant("sago").ref, /\/sago-palm$/);
+  assert.deepEqual(fromText("멕시코소철과 소철").ids, ["zamia", "sago"], "멕시코소철 속의 소철을 따로 세지 않는다");
+  assert.deepEqual(fromText("평화의 백합"), { ids: ["peace-lily"], ask: [], miss: [] }, "평화의 백합 속의 백합은 세지 않는다");
+  assert.deepEqual(fromText("백합과 튤립, 그리고 백합").miss, ["백합", "튤립"], "나온 순서대로 한 번씩");
+  assert.deepEqual(fromText("보틀 트리와 수국", ["보틀트리", "돈나무", "호접란"]), { ids: [], ask: [], miss: ["보틀트리", "수국"] }, "GenRank 답에 나온 표 밖 이름도 찾고, 표에 있는 이름은 miss가 아니다");
+  for (const n of [...UNLISTED, ...unmatched(data)]) assert.equal(idOf(n), null, `${n}: 표에 있는 이름이 표 밖 이름에 섞임`);
+});
+test("동양란은 서양란으로 바꿔 부르지 않는다", () => {
+  assert.equal(idOf("동양란"), null);
+  assert.deepEqual(fromText("동양란을 보냅니다"), { ids: [], ask: [], miss: ["동양란"] });
+});
+test("찾기 칸의 글자가 표에 없는 이름이면 알려 준다", () => {
+  assert.deepEqual(unlisted("백합"), ["백합"]);
+  assert.deepEqual(unlisted("백"), [], "한 글자로는 알리지 않는다");
+  assert.deepEqual(unlisted("스파티필름"), []);
+  assert.deepEqual(unlisted("돈나무"), ["돈나무"]);
+  assert.deepEqual(unlisted("보틀", ["보틀트리"]), ["보틀트리"]);
+});
+test("한 주의 답에 나왔지만 표에 없는 이름을 모은다", () => {
+  const a = (other: string[]) => ({ model: "m", plants: ["areca"], other, pet: null });
+  const q: Question = { slug: "s", label: "l", text: "t", weeks: { "2026-12-20": [a(["유칼립투스", "국화"]), a(["국화"]), a([])] } };
+  assert.deepEqual(shelfOf(q, "2026-12-20").other, ["유칼립투스", "국화"]);
+  assert.deepEqual(shelfOf(q, "2026-12-13").other, []);
+  assert.ok(unmatched(data).length > 0 && unmatched(data).every((n) => idOf(n) === null));
+});
+test("바꿔 넣은 화분이 지금 보는 답에서 온 것인지 가린다", () => {
+  const q = data.questions[0], w = latest(data, q), here = shelfOf(q, w).picks.map((p) => p.plant.id);
+  assert.equal(origin(data, here, here[0]), "here");
+  const moved = swaps(data, q, w, here);
+  assert.ok(moved.length > 0 && moved.every((p) => origin(data, here, p.id) !== "here"), "선반에 없던 화분은 이 답에서 온 것이 아니다");
+  const never = plants.find((p) => record(data, p.id).named === 0);
+  if (never) assert.equal(origin(data, here, never.id), "none");
+  assert.equal(origin(data, [], moved[0].id), "else", "붙여 넣은 답에는 질문이 없다");
+});
+test("인용문에서 이모지와 역슬래시를 지운다", () => {
+  assert.equal(petLine("⚠️ 주의: 반려동물\\(고양이·강아지\\)에게 독성이 있습니다."), "주의: 반려동물(고양이·강아지)에게 독성이 있습니다.");
+  assert.equal(petLine("\u{1F331} 관리 난이도와 반려동물 안전성"), "관리 난이도와 반려동물 안전성");
+  for (const q of data.questions) for (const a of Object.values(q.weeks).flat()) if (a.pet) assert.ok(!/[\p{Extended_Pictographic}\\]/u.test(a.pet), a.pet);
 });
