@@ -27,7 +27,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - name: 새 주의 기록 받기
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: |
