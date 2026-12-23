@@ -26,13 +26,17 @@ export default function App({ page }: { page: Page }) {
   return (
     <>
       <header className="top"><a href={BASE} className="logo">씹어도 되나요</a><a href={`${BASE}#mine`}>우리 집 화분</a></header>
-      {gone ? <Gone /> : single ? <PlantPage p={single} pet={pet} /> : <Home pet={pet} pick={pick} first={page.kind === "q" ? page.id : undefined} />}
+      {gone ? <Gone /> : single ? <PlantPage p={single} pet={pet} pick={pick} /> : <Home pet={pet} pick={pick} first={page.kind === "q" ? page.id : undefined} />}
       <footer>
         <p>AI 답변 기록 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. 독성 정보 출처: <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants">ASPCA</a>(미국 동물학대방지협회).</p>
         <p>“괜찮아요”는 독성 없는 식물 목록에 있다는 뜻입니다. 독이 없는 풀도 많이 먹으면 토할 수 있습니다. 이미 먹었다면 증상을 기다리지 말고 동물병원에 전화하세요.</p>
       </footer>
     </>
   );
+}
+
+function PetPick({ pet, pick }: { pet: Pet; pick: (p: Pet) => void }) {
+  return <div className="pick" role="group" aria-label="우리 집에 사는 동물"><span>우리 집에는</span>{(["cat", "dog", "both"] as Pet[]).map((k) => <button key={k} aria-pressed={pet === k} onClick={() => pick(k)}>{k === "both" ? "둘 다" : PET[k].who}</button>)}</div>;
 }
 
 function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: string }) {
@@ -51,7 +55,7 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
       {/* "둘 다"는 "고양이와 강아지가"로 쓰면 작은 휴대폰에서 세 줄이 되어 단추가 첫 화면 밖으로 밀린다 */}
       <h1>AI가 골라 준 화분, <br />{pet === "both" ? "반려동물이" : josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
       <p className="lede">반려동물과 사는 집, 꽃집 가기 전에 확인하세요</p>
-      <div className="pick" role="group" aria-label="우리 집에 사는 동물"><span>우리 집에는</span>{(["cat", "dog", "both"] as Pet[]).map((k) => <button key={k} aria-pressed={pet === k} onClick={() => pick(k)}>{k === "both" ? "둘 다" : PET[k].who}</button>)}</div>
+      <PetPick pet={pet} pick={pick} />
       <nav className="asks" aria-label="AI에게 물은 말">
         {data.questions.map((x) => <a key={x.slug} href={`${BASE}q/${x.slug}/`} aria-current={mode === "q" && x.slug === q.slug ? "true" : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); choose(x.slug); }}>{x.label}</a>)}
       </nav>
@@ -144,7 +148,7 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
             })}
             {kinds.map((k, n) => {
               const here = seen > 0 && Math.floor(at / ROW) === r;
-              return <span key={k} className="walker" data-on={here || undefined} style={{ left: `${here ? (kinds.length > 1 ? Math.min(82, Math.max(18, ((at % ROW) + 0.5) * 25)) + (n ? 6 : -6) : ((at % ROW) + 0.5) * 25) : -12}%` }}><Animal kind={k} mood={going && at !== seen - 1 ? "walk" : seen ? MOOD[plant(now[at]).verdict] : "walk"} /></span>;
+              return <span key={k} className={kinds.length > 1 ? "walker two" : "walker"} data-on={here || undefined} style={{ left: `${here ? (kinds.length > 1 ? Math.min(80, Math.max(20, ((at % ROW) + 0.5) * 25)) + (n ? 10 : -10) : ((at % ROW) + 0.5) * 25) : -12}%` }}><Animal kind={k} mood={going && at !== seen - 1 ? "walk" : seen ? MOOD[plant(now[at]).verdict] : "walk"} /></span>;
             })}
           </div>
         ))}
@@ -366,14 +370,15 @@ function Ask({ q, pet }: { q: Question; pet: Pet }) {
   return <section className="again"><h2>AI에게 다시 물을 때는 이렇게</h2><blockquote>{text}</blockquote><Copy text={text} label="질문 복사하기" /></section>;
 }
 
-function PlantPage({ p, pet }: { p: Plant; pet: Pet }) {
+function PlantPage({ p, pet, pick }: { p: Plant; pet: Pet; pick: (p: Pet) => void }) {
   const r = record(data, p.id);
   const lines = data.questions.flatMap((q) => Object.entries(q.weeks).flatMap(([w, list]) => list.filter((a) => a.pet && a.plants.includes(p.id) && a.pet.includes(p.name)).map((a) => ({ q, w, a })))).sort((a, b) => b.w.localeCompare(a.w)).slice(0, 4);
   const where = data.questions.map((q) => ({ q, n: Object.values(q.weeks).flat().filter((a) => a.plants.includes(p.id)).length, all: Object.values(q.weeks).flat().length })).filter((x) => x.n);
   const instead = plants.filter((x) => x.verdict === "safe" && x.id !== p.id).sort((a, b) => Number(b.shape === p.shape) - Number(a.shape === p.shape) || record(data, b.id).named - record(data, a.id).named).slice(0, 4);
   return (
     <main className="single">
-      <div className={`stage ${p.verdict}`}><PlantArt plant={p} /><Animal kind={pet === "dog" ? "dog" : "cat"} mood={MOOD[p.verdict]} /></div>
+      <div className={`stage ${p.verdict}${pet === "both" ? " two" : ""}`}><PlantArt plant={p} />{(pet === "both" ? (["cat", "dog"] as const) : [pet]).map((k) => <Animal key={k} kind={k} mood={MOOD[p.verdict]} />)}</div>
+      <PetPick pet={pet} pick={pick} />
       <h1>{p.name}, {josa(PET[pet].who, "이가")} 씹어도 되나요?</h1>
       <p className="sci">{p.sci}</p>
       <Verdict p={p} pet={pet} />
