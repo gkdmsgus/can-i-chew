@@ -3,7 +3,7 @@
 AI가 권한 화분을 고양이와 강아지가 씹어도 되는지 확인하고, 괜찮은 화분으로 바꿔 꽃집에 가져갈 쪽지를 만듭니다.
 
 - 주소: https://gkdmsgus.github.io/can-i-chew/
-- 시연 영상: https://youtube.com/shorts/daWzGzmens4 (실제 사이트 화면 녹화, 1분)
+- 시연 영상: https://youtube.com/shorts/hRJJDDBYz4A (실제 사이트 화면 녹화, 1분 7초)
 - 만든 도구: Claude Code(Anthropic)로 코드, 그림, 검사를 함께 만들었습니다. 독성 판정은 ASPCA 원문을 학명으로 맞춘 표(`scripts/make-plants.py`)에서 나오고, AI가 짐작해 정하지 않습니다.
 
 | 휴대폰 첫 화면 | 고양이가 다 맡은 뒤 | 꽃집 쪽지 | 다시 왔을 때 |
