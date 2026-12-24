@@ -178,3 +178,9 @@ test("인용문에서 이모지와 역슬래시를 지운다", () => {
   assert.equal(petLine("\u{1F331} 관리 난이도와 반려동물 안전성"), "관리 난이도와 반려동물 안전성");
   for (const q of data.questions) for (const a of Object.values(q.weeks).flat()) if (a.pet) assert.ok(!/[\p{Extended_Pictographic}\\]/u.test(a.pet), a.pet);
 });
+
+test("선반에 오르는 화분마다 GenRank.com 항목 주소 이름이 있고, 표에 있는 화분만 가리킨다", () => {
+  const named = new Set(data.questions.flatMap((q) => Object.values(q.weeks).flat().flatMap((a) => a.plants)));
+  for (const id of named) assert.ok(data.entity[id], `${id}: 항목 주소 이름이 없다`);
+  for (const [id, slug] of Object.entries(data.entity)) { assert.ok(plants.some((p) => p.id === id), `${id}: 표에 없는 화분`); assert.ok(record(data, id).named > 0, `${id}: 답에 나오지 않은 화분에 링크`); assert.ok(slug.trim() && !slug.includes("/"), `${id}: 주소 이름이 이상하다`); }
+});

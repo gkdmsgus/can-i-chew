@@ -6,7 +6,7 @@ export type Plant = {
 };
 export type Answer = { model: string; plants: string[]; other: string[]; pet: string | null };
 export type Question = { slug: string; label: string; text: string; weeks: Record<string, Answer[]> };
-export type Shelf = { weeks: string[]; models: Record<string, string>; questions: Question[] };
+export type Shelf = { weeks: string[]; models: Record<string, string>; questions: Question[]; entity: Record<string, string> }; // entity: 화분 id → GenRank.com 항목 주소 이름
 
 export const plants = plantsJson as Plant[];
 const byId = new Map(plants.map((p) => [p.id, p]));

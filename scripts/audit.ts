@@ -5,6 +5,7 @@ const BASE = "/can-i-chew/", SITE = `https://gkdmsgus.github.io${BASE}`;
 const pages = globSync("dist/**/index.html").map((p) => p.replaceAll("\\", "/"));
 const bad: string[] = [];
 const seen = new Map<string, string>();
+const entity = JSON.parse(readFileSync("src/data/shelf.json", "utf8")).entity as Record<string, string>;
 for (const p of pages) {
   const t = readFileSync(p, "utf8"), no = (why: string) => bad.push(`${p}: ${why}`);
   const pick = (re: RegExp) => t.match(re)?.[1] ?? "";
@@ -18,6 +19,8 @@ for (const p of pages) {
   // 화분 쪽은 저마다 그 화분의 공유 그림을 쓴다
   const id = p.match(/^dist\/p\/([^/]+)\//)?.[1];
   if (id && og !== `${SITE}og/p/${id}.png`) no(`화분 쪽 공유 그림이 그 화분 것이 아님 ${og}`);
+  // GenRank.com에 항목 쪽이 있는 화분은 그 쪽으로 가는 링크가 첫 HTML에 있다
+  if (id && entity[id] && !t.includes(`href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(entity[id])}"`)) no("GenRank 항목 링크 없음");
   if (pick(/rel="canonical" href="(.*?)"/) !== SITE + p.slice(5, -10)) no("대표 주소가 다름");
   const text = t.slice(t.indexOf('<div id="root">')).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   if (text.length < 300) no(`첫 HTML의 글이 ${text.length}자뿐`);

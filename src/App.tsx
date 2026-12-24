@@ -16,6 +16,7 @@ const ASPCA = "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non
 const names = (ids: string[]) => ids.map((id) => plant(id).name).join(", ");
 const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
 const asked = (q: Question) => `https://www.genrank.com/ko-kr/q/${q.slug}`;
+const entity = (id: string) => data.entity[id] ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(data.entity[id])}` : ""; // 그 화분의 GenRank.com 항목 쪽
 const load = <T,>(k: string, or: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "") as T; } catch { return or; } };
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 브라우저에서는 이번에만 쓴다 */ } };
 
@@ -199,7 +200,7 @@ function Card({ p, q, week, pet, close, swap }: { p: Plant; q: Question | null; 
         <PlantArt plant={p} />
         <h2>{p.name}</h2><p className="sci">{p.sci}</p>
         <Verdict p={p} pet={pet} />
-        {q && by.length > 0 ? <p>{day(week)} 주 “{q.text}” 답에서 이 화분을 부른 AI: {by.map(short).join(", ")}. <a href={asked(q)}>GenRank.com에서 답 보기</a></p> : <Measured p={p} here={q ? `${day(week)} 주 이 질문의 답에는 나오지 않았습니다. ` : ""} />}
+        {q && by.length > 0 ? <p>{day(week)} 주 “{q.text}” 답에서 이 화분을 부른 AI: {by.map(short).join(", ")}. <a href={asked(q)}>GenRank.com에서 답 보기</a>{entity(p.id) && <> · <a href={entity(p.id)} aria-label={`GenRank.com에서 ${p.name} 보기`}>{p.name}&nbsp;보기</a></>}</p> : <Measured p={p} here={q ? `${day(week)} 주 이 질문의 답에는 나오지 않았습니다. ` : ""} />}
         <div className="row">{swap && <button className="big" onClick={swap}>이 화분만 바꾸기</button>}<a href={`${BASE}p/${p.id}/`}>{SPAN} 기록 보기</a><button onClick={() => ref.current?.close()}>닫기</button></div>
       </div>
     </dialog>
@@ -211,7 +212,7 @@ function Measured({ p, here = "" }: { p: Plant; here?: string }) {
   const r = record(data, p.id), span = `${day(data.weeks[0])} 주부터 ${day(data.weeks.at(-1)!)} 주까지`;
   const top = data.questions.map((q) => ({ q, n: Object.values(q.weeks).flat().filter((a) => a.plants.includes(p.id)).length })).sort((a, b) => b.n - a.n)[0];
   if (!r.named) return <p>{here}GenRank.com이 잰 화분 질문 답({span})에는 나오지 않은 화분입니다.</p>;
-  return <p>{here}GenRank.com이 잰 화분 질문 답 {r.answers}개({span}) 가운데 {r.named}개가 이 화분을 권했고, 그중 {r.warned}개가 반려동물 이야기를 꺼냈습니다. <a href={asked(top.q)}>“{top.q.text}” 답 보기</a></p>;
+  return <p>{here}GenRank.com이 잰 화분 질문 답 {r.answers}개({span}) 가운데 {r.named}개가 이 화분을 권했고, 그중 {r.warned}개가 반려동물 이야기를 꺼냈습니다. <a href={asked(top.q)}>“{top.q.text}” 답 보기</a>{entity(p.id) && <> · <a href={entity(p.id)}>GenRank.com에서 {p.name} 보기</a></>}</p>;
 }
 
 function Verdict({ p, pet }: { p: Plant; pet: Pet }) {
@@ -410,6 +411,7 @@ function PlantPage({ p, pet, pick }: { p: Plant; pet: Pet; pick: (p: Pet) => voi
         <h2>AI는 이 화분을 얼마나 권했나</h2>
         {r.named ? <p>{day(data.weeks[0])} 주부터 {day(data.weeks.at(-1)!)} 주까지, 화분을 묻는 질문 {data.questions.length}개의 답 {r.answers}개 가운데 <b>{r.named}개</b>가 {josa(p.name, "을를")} 불렀습니다. 그중 반려동물 이야기를 한 번이라도 꺼낸 답은 <b>{r.warned}개</b>입니다.</p> : <p>{`최근 ${SPAN} 답에서는 나오지 않았습니다.`}</p>}
         <ul className="where">{where.map(({ q, n, all }) => <li key={q.slug}><a href={asked(q)}>“{q.text}”</a> 답 {all}개 중 {n}개</li>)}</ul>
+        {entity(p.id) && <p className="src links"><a href={entity(p.id)}>GenRank.com에서 {p.name} 보기</a></p>}
         {lines.length > 0 && <><h3>AI가 이렇게 말한 적이 있습니다</h3><ul className="quotes">{lines.map(({ q, w, a }, i) => <li key={i}><q>{a.pet}</q> {short(a.model)}, {day(w)} 주, <a href={asked(q)}>“{q.text}” 답 보기</a></li>)}</ul></>}
       </section>
       {p.verdict !== "safe" && <section><h2>대신 놓을 수 있는 화분</h2><div className="instead">{instead.map((x) => <a key={x.id} href={`${BASE}p/${x.id}/`}><PlantArt plant={x} />{x.name}</a>)}</div></section>}
