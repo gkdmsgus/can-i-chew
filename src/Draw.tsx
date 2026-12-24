@@ -73,6 +73,7 @@ const EDGE = "#20302a";
 const TREE: Record<string, { c: string[]; w: number; l: number; vein: string; small?: boolean }> = {
   rubber: { c: ["#234a3a", "#2f5c46", "#5b3a35"], w: 1.15, l: 1.05, vein: "#7d9c86" }, bengal: { c: ["#4f9a5d", "#66ad6c", "#3f854f"], w: 1.05, l: 1, vein: "#e3eec0" },
   fiddle: { c: ["#3d7f45", "#52934f", "#2f6b3c"], w: 1.55, l: 1.12, vein: "#c4dba0" }, benjamin: { c: ["#3f8a55", "#5aa268", "#2f7046"], w: .8, l: .7, vein: "#5aa268", small: true },
+  eucalyptus: { c: ["#7fa39a", "#93b3a8", "#6a9186"], w: 1.5, l: .62, vein: "#93b3a8", small: true },
   aglaonema: { c: ["#6d9c78", "#c9797c", "#4e8260"], w: 1.2, l: 1.1, vein: "#f0d9cf" }, peperomia: { c: ["#4c8a5a", "#6aa56d", "#3a7549"], w: 1.4, l: .7, vein: "#4c8a5a" },
 };
 function Tree({ c, w, l, vein, small }: { c: string[]; w: number; l: number; vein: string; small?: boolean }) {
@@ -82,11 +83,33 @@ function Tree({ c, w, l, vein, small }: { c: string[]; w: number; l: number; vei
   return <><path d="M50 92V34M50 66L36 50M50 58L66 44" stroke="#8a5f3f" strokeWidth={small ? 3 : 4} fill="none" strokeLinecap="round" />{spots.map(([x, y, a, k], i) => <Leaf key={i} x={x} y={y} l={(small ? 18 : 27) * l} w={(small ? 7 : 11) * w} a={a} c={c[k % 3]}>{!small && <path d={`M0-2V${-25 * l}`} stroke={vein} strokeWidth="1.3" />}</Leaf>)}</>;
 }
 
+// 꽃집의 꽃: 줄기 셋에 잎, 끝에 꽃. 꽃의 꼴과 빛깔을 화분마다 달리해 같은 선반에서 가려 보이게 한다. 흰 꽃은 벽에 묻혀 쓰지 않는다
+const BLOOM: Record<string, { c: string; k: "cup" | "star" | "round" | "ball" | "spike"; mid?: string }> = {
+  lily: { c: "#f3b8c6", k: "star", mid: "#c7566f" }, daylily: { c: "#f0932e", k: "star", mid: "#f6d04a" }, tulip: { c: "#d9443f", k: "cup", mid: "#b0302c" }, mum: { c: "#f2c230", k: "round", mid: "#d99a1c" },
+  hydrangea: { c: "#7f9fd6", k: "ball", mid: "#5f7fc0" }, kalanchoe: { c: "#e8663a", k: "ball", mid: "#f3a63b" }, lavender: { c: "#8a6fc0", k: "spike" }, rose: { c: "#d8475f", k: "round", mid: "#a82c46" },
+};
+function Bloom({ c, k, mid = c }: { c: string; k: string; mid?: string }) {
+  return <>{[[-22, 60], [20, 56], [0, 76]].map(([a, l], i) => {
+    const [x, y] = point(50, 92, a, l);
+    return <g key={i}>
+      <path d={`M50 92L${x} ${y}`} stroke={G[2]} strokeWidth="2.4" strokeLinecap="round" />
+      <Leaf x={(50 + x) / 2} y={(92 + y) / 2 + 6} l={k === "spike" ? 16 : 22} w={k === "cup" ? 7 : 5} a={a + (i % 2 ? 52 : -52)} c={G[i % 3]} />
+      <g transform={`translate(${x} ${y})`}>
+        {k === "cup" && <path d="M-9-2C-9-18-5-20-4-12L0-20 4-12C5-20 9-18 9-2 9 6-9 6-9-2Z" fill={c} stroke={mid} strokeWidth=".8" />}
+        {k === "star" && <>{[0, 60, 120, 180, 240, 300].map((r) => <Leaf key={r} x={0} y={0} l={13} w={4.6} a={r} c={c} />)}<circle r="2.6" fill={mid} /></>}
+        {k === "round" && <><circle r="10" fill={c} /><circle r="6.4" fill={mid} opacity=".55" /><circle r="3" fill={c} /></>}
+        {k === "ball" && [[0, 0], [-6, -4], [6, -4], [-4, 5], [5, 5], [0, -9]].map(([dx, dy], j) => <circle key={j} cx={dx} cy={dy} r="4.4" fill={j % 2 ? mid : c} />)}
+        {k === "spike" && [0, 1, 2, 3, 4].map((j) => <ellipse key={j} cx={0} cy={4 - j * 4.2} rx={4.4 - j * 0.5} ry="3" fill={c} />)}
+      </g>
+    </g>;
+  })}</>;
+}
+
 export function PlantArt({ plant }: { plant: Plant }) {
   // 화분 색은 이름으로 정하되, 헷갈리는 짝과 같은 색이 되면 바꾼다(켄차야자, 아레카야자는 테이블야자와 같은 흙색이었다)
   const pot = plant.id === "kentia" ? POTS[2] : plant.id === "areca" ? POTS[3] : POTS[[...plant.id].reduce((n, c) => n + c.charCodeAt(0), 0) % POTS.length];
   const p = <g><path d="M30 88H70L65 120H35Z" fill={pot} stroke={EDGE} strokeWidth="1.2" /><rect x="27" y="84" width="46" height="9" rx="2" fill={pot} stroke={EDGE} strokeWidth="1.2" /></g>;
-  const art = plant.id === "clivia" ? <>{[[-42, 50, 0], [40, 52, 1], [-24, 60, 1], [22, 58, 2]].map(([a, l, c]) => <Leaf key={a} x={50} y={92} l={l} w={9} a={a} c={G[c]} />)}<path d="M50 90V34" stroke="#5bb36f" strokeWidth="4" />{[-52, -18, 18, 52].map((a) => <Leaf key={a} x={50} y={36} l={20} w={7} a={a} c="#e9813b" />)}</> : TREE[plant.id] ? <Tree {...TREE[plant.id]} /> : (ONLY[plant.id] ?? shapes[plant.shape] ?? shapes.tree)();
+  const art = plant.id === "clivia" ? <>{[[-42, 50, 0], [40, 52, 1], [-24, 60, 1], [22, 58, 2]].map(([a, l, c]) => <Leaf key={a} x={50} y={92} l={l} w={9} a={a} c={G[c]} />)}<path d="M50 90V34" stroke="#5bb36f" strokeWidth="4" />{[-52, -18, 18, 52].map((a) => <Leaf key={a} x={50} y={36} l={20} w={7} a={a} c="#e9813b" />)}</> : BLOOM[plant.id] ? <Bloom {...BLOOM[plant.id]} /> : TREE[plant.id] ? <Tree {...TREE[plant.id]} /> : (ONLY[plant.id] ?? shapes[plant.shape] ?? shapes.tree)();
   return <svg viewBox="0 0 100 122" aria-hidden="true" className="art">{plant.shape === "vine" ? <>{p}{art}</> : <>{art}{p}</>}</svg>;
 }
 

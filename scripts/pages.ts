@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
 import type { Page } from "../src/App.tsx";
-import { askTitle, HOME_TITLE, latest, plants, record, shelfOf, type Shelf } from "../src/shelf.ts";
+import { askTitle, homeTitle, latest, onlyFor, PET, plants, record, shelfOf, type Plant, type Shelf } from "../src/shelf.ts";
 
 const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
 
@@ -40,18 +40,20 @@ function write(path: string, page: Page, title: string, description: string, ima
   urls.push(url);
 }
 
-write("", { kind: "home" }, HOME_TITLE, `반려동물과 사는 집에서 꽃집 가기 전에 봅니다. AI에게 화분을 물으면 고양이에게 해로운 화분이 섞여 나옵니다. ${day(data.weeks.at(-1)!)} 주 답을 ASPCA 독성 목록과 맞춰 보고, 괜찮은 화분으로 바꿔 꽃집 쪽지를 만듭니다. 출처: GenRank.com`, "home");
+write("", { kind: "home" }, homeTitle(), `AI에게 받은 답을 붙여 넣으면 화분마다 고양이, 강아지에게 해로운지 ASPCA 목록으로 확인합니다. 괜찮은 화분으로 바꿔 꽃집에 가져갈 쪽지를 만들고, 같은 질문에 AI끼리 엇갈린 답을 나란히 봅니다. AI 답 기록은 GenRank.com의 ${day(data.weeks.at(-1)!)} 주 측정입니다.`, "home");
 for (const q of data.questions) {
   const { picks, answers, warned } = shelfOf(q, latest(data, q));
   const bad = picks.filter((p) => p.plant.verdict === "toxic");
   write(`q/${q.slug}/`, { kind: "q", id: q.slug }, askTitle(q),
-    `${day(latest(data, q))} 주 AI ${answers.length}곳이 권한 화분 ${picks.length}가지 중 ${bad.length}가지가 고양이와 강아지에게 해롭습니다. 반려동물 이야기를 꺼낸 AI는 ${warned.length}곳입니다. 출처: GenRank.com, ASPCA`, q.slug);
+    `${day(latest(data, q))} 주 AI ${answers.length}곳이 권한 화분 ${picks.length}가지 중 ${bad.length}가지가 고양이나 강아지에게 해롭습니다. 반려동물 이야기를 꺼낸 AI는 ${warned.length}곳입니다. 출처: GenRank.com, ASPCA`, q.slug);
 }
 const SAY = { toxic: "해롭습니다", safe: "독성 없는 식물로 올라 있습니다", unknown: "확인하지 못했습니다" };
+// 두 목록의 판정이 다른 식물은 어느 동물에게 해로운지 적는다
+const say = (p: Plant) => { const only = onlyFor(p); return only ? `${PET[only].who}에게 해롭고 ${PET[only === "cat" ? "dog" : "cat"].who}에게는 독성 없는 식물로 올라 있습니다` : SAY[p.verdict]; };
 for (const p of plants) {
   const r = record(data, p.id);
   write(`p/${p.id}/`, { kind: "p", id: p.id }, `${p.name} 고양이, 강아지가 씹어도 되나요 | 씹어도 되나요`,
-    `${p.name}(${p.sci}): ${SAY[p.verdict]}.${p.sign ? ` ${p.sign}.` : ""}${r.named ? ` 최근 ${data.weeks.length}주 AI 답 ${r.answers}개 중 ${r.named}개가 이 화분을 권했습니다.` : ""} 출처: ${p.ref ? "ASPCA, " : ""}GenRank.com`, `p/${p.id}`);
+    `${p.name}(${p.sci}): ${say(p)}.${p.sign ? ` ${p.sign}.` : ""}${r.named ? ` 최근 ${data.weeks.length}주 AI 답 ${r.answers}개 중 ${r.named}개가 이 화분을 권했습니다.` : ""} 출처: ${p.ref ? "ASPCA, " : ""}GenRank.com`, `p/${p.id}`);
 }
 // 없는 주소에 GitHub Pages가 보내는 쪽. 검색에는 올리지 않는다
 const gone = renderToString(createElement(App, { page: { kind: "none" } }));

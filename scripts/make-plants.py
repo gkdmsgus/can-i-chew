@@ -1,4 +1,5 @@
 # 식물 표를 만든다. 이름이 아니라 학명으로 ASPCA 목록과 맞춘다. (aspca.json은 목록 두 쪽을 읽어 만든 중간 파일)
+# 판정은 동물마다 따로 적는다: cat은 고양이 목록, dog는 개 목록의 것이다. verdict는 둘을 함께 키울 때의 판정으로, 한쪽이라도 해로우면 해로움이다.
 import json, sys
 A = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'data/aspca.json', encoding='utf-8'))
 OX = "입안이 따갑고 부음, 침 흘림, 토함"
@@ -50,7 +51,20 @@ P = [
  ("bamboo-palm","대나무야자","Chamaedorea","bamboo-palm",G,"","palm",[]),
  ("peperomia","페페로미아","Peperomia","ivy-peperomia",G,"","tree",[]),
  ("calathea","칼라데아","Calathea","calathea",G,"","tree",["칼라데아 오르비폴리아"]),
+ # 꽃집에서 흔한 꽃. 증상은 ASPCA 식물 쪽의 Clinical Signs를 옮겼다 (2026-12-24 확인)
+ ("lily","백합","Lilium","lily",G,"신부전(콩팥이 일을 못 함)","bloom",[]),  # 고양이 목록에만 해로움, 개 목록에는 독성 없음
+ ("daylily","원추리","Hemerocallis","day-lilies-many-varieties",G,"토함, 입맛 없음, 기운 없음, 신부전. 목숨이 위험할 수 있음","bloom",[]),  # 고양이 목록에만 해로움
+ ("tulip","튤립","Tulipa","tulip",G,"토함, 기운 없음, 설사, 침 흘림. 알뿌리에 독이 가장 많음","bloom",["튜립"]),
+ ("mum","국화","Chrysanthemum","chrysanthemum",G,"토함, 설사, 침 흘림, 비틀거림, 피부염","bloom",[]),
+ ("hydrangea","수국","Hydrangea","hydrangea",G,"토함, 기운 없음, 설사","bloom",[]),
+ ("kalanchoe","칼랑코에","Kalanchoe","kalanchoe",G,"토함, 설사. 드물게 심장 박동 이상","bloom",["칼란코에","카랑코에"]),
+ ("lavender","라벤더","Lavandula","lavender",G,"메스꺼움, 토함, 입맛 없음","bloom",["라벤다"]),
+ ("eucalyptus","유칼립투스","Eucalyptus","eucalyptus",G,"침 흘림, 토함, 설사, 기운 없음, 힘 빠짐","tree",[]),
+ ("yucca","유카","Yucca","yucca",G,"토함","spiky",["유카 (식물)"]),
+ ("rose","장미","Rosa","rose",G,"","bloom",[]),
 ]
+# ASPCA가 학명을 다르게 적은 것. 라벤더(Lavandula)는 원문에 Lavendula angustifolia로 올라 있어 그 표기로 맞춘다.
+SPELL={"lavender":"Lavendula"}
 U = [("cactus","선인장","Cactaceae","rod",[],"종류가 많아 이름만으로는 알 수 없습니다. 독이 없어도 가시에 다칠 수 있습니다."),("orchid","서양란","Orchidaceae","orchid",["하얀 서양란"],"호접란은 독성 없음으로 올라 있지만 다른 난은 종류를 알아야 합니다."),
  ("pilea","필레아페페","Pilea peperomioides","tree",["필레아 페페로미오이데스","필레아 페페로미아"],""),("manryang","만냥금","Ardisia","tree",[],""),("ravenala","여인초","Ravenala madagascariensis","banana",["여인초 (혹은 자이언트 극락조)","극락조화(여인초)"],"꽃집에서 극락조화와 이름이 섞여 쓰입니다. 극락조화는 해롭다고 나옵니다."),
  ("olive","올리브 나무","Olea europaea","tree",["올리브나무","올리브"],""),("ardisia","산호수","Ardisia pusilla","tree",[],""),("crenata","백량금","Ardisia crenata","tree",[],""),
@@ -59,17 +73,19 @@ U = [("cactus","선인장","Cactaceae","rod",[],"종류가 많아 이름만으�
 NOTE={"zz":"꽃집에서 돈나무라고도 부릅니다. 파키라도 돈나무라고 불리는데, 파키라는 독성 없음으로 올라 있습니다.","pachira":"꽃집에서 돈나무라고도 부릅니다. 금전수도 돈나무라고 불리는데, 금전수는 해롭습니다. 살 때 잎 모양을 확인하세요."}
 out=[]; bad=0
 for i,ko,sci,slug,lv,sign,shape,alt in P:
-    if slug=="NEWS": v,ref,asci="T","https://www.aspca.org/news/these-houseplants-can-cause-trouble-your-pets","Zamioculcas spp."
-    else:
+    if slug!="NEWS":
         c,d=A['cats'].get(slug),A['dogs'].get(slug)
-        if not c or not d or c[2]!=d[2]: print("목록에서 다름",i,slug,c,d); bad+=1; continue
-        v,asci,ref=c[2],c[1],"https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/"+slug
+        if not c or not d or c[1]!=d[1]: print("목록에 없거나 두 목록의 학명이 다름",i,slug,c,d); bad+=1; continue
+        asci,ref=c[1],"https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/"+slug
         if lv not in (S,G): print("맞춘 수준 이상",i,lv); bad+=1
-        want=sci.split()[0] if lv==G else sci
+        want=SPELL.get(i) or (sci.split()[0] if lv==G else sci)
         if want.lower() not in asci.lower(): print("학명 다름",i,sci,"|",asci); bad+=1
-    if (v=="T")!=bool(sign): print("증상 칸 이상",i); bad+=1
-    out.append(dict(id=i,name=ko,sci=sci,verdict="toxic" if v=="T" else "safe",match=lv,refSci=asci,ref=ref,sign=sign,shape=shape,alt=alt,note=NOTE.get(i,"")))
-for i,ko,sci,shape,alt,note in U: out.append(dict(id=i,name=ko,sci=sci,verdict="unknown",match="",refSci="",ref="",sign="",shape=shape,alt=alt,note=note))
+        cat,dog=("toxic" if x[2]=="T" else "safe" for x in (c,d))
+    if slug=="NEWS": cat=dog="toxic"; ref,asci="https://www.aspca.org/news/these-houseplants-can-cause-trouble-your-pets","Zamioculcas spp."
+    both="toxic" if "toxic" in (cat,dog) else "safe"
+    if (both=="toxic")!=bool(sign): print("증상 칸 이상",i); bad+=1
+    out.append(dict(id=i,name=ko,sci=sci,verdict=both,cat=cat,dog=dog,match=lv,refSci=asci,ref=ref,sign=sign,shape=shape,alt=alt,note=NOTE.get(i,"")))
+for i,ko,sci,shape,alt,note in U: out.append(dict(id=i,name=ko,sci=sci,verdict="unknown",cat="unknown",dog="unknown",match="",refSci="",ref="",sign="",shape=shape,alt=alt,note=note))
 if bad: raise SystemExit(f"목록과 맞지 않는 줄이 {bad}개라 저장하지 않았습니다")
 json.dump(out,open('src/data/plants.json','w',encoding='utf-8',newline='\n'),ensure_ascii=False,indent=1)
-print(len(out),"종, 이상",bad, {k:sum(p['verdict']==k for p in out) for k in("toxic","safe","unknown")})
+print(len(out),"종, 이상",bad, {a:{k:sum(p[a]==k for p in out) for k in("toxic","safe","unknown")} for a in("cat","dog")}, "동물마다 다른 것:",[p['name'] for p in out if p['cat']!=p['dog']])

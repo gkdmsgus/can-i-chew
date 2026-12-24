@@ -1,4 +1,5 @@
 // 설명서에 넣을 실제 화면을 찍는다. 개발 서버(npm run dev)를 켠 채 BROWSER=<Chrome 실행 파일> node scripts/shots.ts
+// 다른 주소면 URL=<주소>를 함께 준다. 쪽이 열리지 않으면 실패한다
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,7 +17,12 @@ const send = (method: string, params = {}) => new Promise<any>((r) => { box.set(
 const run = (expression: string) => send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
 const shot = async (name: string) => { const { data } = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`docs/${name}.png`, Buffer.from(data, "base64")); };
 const size = (width: number, height: number) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: width < 600 });
-const go = async (path = "") => { await send("Page.navigate", { url: URL0 + path }); await wait(1800); };
+// 쪽이 열리지 않았으면 바로 멈춘다. 서버 없이 돌리면 "사이트에 연결할 수 없음" 화면이 조용히 찍힌 적이 있다
+const go = async (path = "") => {
+  const nav = await send("Page.navigate", { url: URL0 + path }); await wait(1800);
+  const seen = await run(`document.querySelector("#root h1")?.textContent ?? ""`);
+  if (nav?.errorText || !seen?.result?.value) { await send("Browser.close").catch(() => {}); chrome.kill(); throw new Error(`${URL0 + path} 쪽이 열리지 않았습니다(${nav?.errorText ?? "제목 없음"}). 서버를 켜고 URL을 확인하세요. 사진은 저장하지 않았습니다`); }
+};
 mkdirSync("docs", { recursive: true });
 await send("Page.enable");
 await size(375, 812); await go(); await shot("mobile-1-first");

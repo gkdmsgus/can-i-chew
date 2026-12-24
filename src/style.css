@@ -15,7 +15,9 @@ button{cursor:pointer;border:0;background:none;padding:10px 12px;min-height:44px
 .back{margin:0 var(--side) 6px;background:var(--paper);border-radius:14px;padding:12px 16px}.back p{margin:0}.back .src{margin-top:6px}
 /* 글 속 링크: 줄 높이는 그대로 두고 누르는 높이만 44px를 넘긴다. 링크만 늘어선 줄(.links)은 줄 사이도 벌려 위아래 링크가 겹치지 않게 한다 */
 main p a:not(.big),main li a,footer a{padding-block:12px}
-.links{line-height:44px}
+.links{line-height:2.15}
+/* 쉼표는 앞 이름에 붙어 다닌다. 줄 첫머리에 쉼표만 내려오지 않는다 */
+.one{white-space:nowrap}.one .out{margin-left:6px;font-size:13px;padding-block:14px}.from{display:block}
 main>h1{margin:0;padding:8px var(--side) 0;font-size:clamp(31px,8.400vw,46px);line-height:1.2;letter-spacing:-.02em}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px var(--side) 0}
 .lede{margin:0;padding:6px var(--side) 0;color:var(--dim);font-size:15px;line-height:1.5}
@@ -66,7 +68,10 @@ main>h1{margin:0;padding:8px var(--side) 0;font-size:clamp(31px,8.400vw,46px);li
 .plain li>span:first-child a{font-weight:600;display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding-block:0}.plain small{display:block;margin-top:-8px;padding-bottom:8px;font-size:14px;color:var(--dim)}.plain li>a{font-size:15px;color:var(--dim);justify-self:end}
 .plain b.toxic{color:var(--bite)}.plain b.safe{color:var(--leaf)}.plain b.unknown{color:var(--dim)}
 .nojs{margin:0;padding:10px var(--side);background:var(--paper);font-size:15px}
-.floor .write{display:block;margin:4px auto 0;text-decoration:underline;text-underline-offset:4px;color:var(--dim)}
+.floor .write{display:block;margin:8px auto 0;padding:9px 20px;border-radius:24px;border:2px solid var(--leaf);color:var(--leaf-deep);font-weight:600;background:var(--sun)}
+.tease{max-width:32em;margin:18px auto 0!important;padding:12px 16px;background:var(--paper);border-radius:14px;text-align:left;font-size:16px}
+/* 숫자 표는 접어 둔다. 접혀 있어도 첫 HTML에 들어 있다 */
+.fold{margin:14px 0 0;border-top:1px solid var(--line)}.fold summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}.fold[open] summary{margin-bottom:4px}.fold>p{margin:0 0 10px}
 .paste{padding:14px var(--side) 40px;max-width:760px;margin:0 auto}.paste label{display:block;font-weight:600;margin-bottom:8px}
 .paste textarea{display:block;width:100%;min-height:180px;padding:12px 14px;border:1px solid var(--dim);border-radius:12px;background:var(--paper);font:inherit;color:inherit;resize:vertical}
 .paste .row{justify-content:flex-start;margin-top:4px}
@@ -126,7 +131,7 @@ dialog::backdrop{background:var(--shade)}
 .gone{padding:22px 20px 50px;max-width:720px;margin:0 auto}.gone>h1{margin:0 0 6px;padding:0;font-size:clamp(29px,6.500vw,46px);line-height:1.2}.gone .chips{list-style:none;padding:0;margin:0 0 28px}.gone .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--paper);border-radius:12px;text-decoration:none;font-weight:600}
 footer{background:var(--ink);color:var(--foot);padding:26px var(--side) 44px;font-size:15px}
 @keyframes shake{25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}
-@media(min-width:561px){.floor .write{display:inline-flex;align-items:center;margin:0 0 0 18px;vertical-align:middle}}
+@media(min-width:561px){.floor .write{display:inline-flex;align-items:center;margin:0 0 0 14px;vertical-align:middle}}
 @media(min-width:900px){main>h1 br{display:none}main>h1{font-size:46px}.asks,.pick{padding-top:10px}.lede{font-size:17px}}
 @media(max-width:560px){.asks{gap:0 14px;font-size:15px}.pot .art{width:88%}.said li{grid-template-columns:1fr}.said li q{grid-column:1}.tag{font-size:13px}.quote{font-size:16px}.said .bars li,.single .bars li,.clash .bars li{grid-template-columns:1fr auto}.instead{grid-template-columns:repeat(2,1fr);gap:14px 8px}.walker.two{width:50px}.shelf{--apart:8%;--lo:15%;--hi:85%}.bars .bar{grid-column:1/-1;grid-row:2;margin-top:4px}.card>.art{width:88px}.card>.row{position:sticky;bottom:0;background:var(--paper);margin:0 -24px -18px;padding:10px 24px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { askAgain, byModel, clash, clashes, clashFor, lineOf, petSaid, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, tidy, weekly, askTitle, shared, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
+import { askAgain, byModel, clash, clashes, clashFor, lineOf, petSaid, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, tidy, weekly, askTitle, homeTitle, guess, onlyFor, verdictOf, shared, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
 import { noteText, tell } from "../src/note.ts";
 import { ics, late, nextLook, upcoming } from "../src/calendar.ts";
 
@@ -24,6 +24,9 @@ test("해롭다거나 괜찮다고 말하는 식물에는 모두 원문이 있�
     if (p.verdict === "unknown") assert.equal(p.ref, "");
     else assert.match(p.ref, /^https:\/\/www\.aspca\.org\//);
     assert.equal(p.verdict === "toxic", p.sign !== "", p.name);
+    // 동물마다의 판정: 한쪽이라도 해로우면 둘 다일 때 해로움, 모르는 식물은 두 쪽 다 모름
+    assert.equal(p.verdict, p.cat === "unknown" || p.dog === "unknown" ? "unknown" : p.cat === "toxic" || p.dog === "toxic" ? "toxic" : "safe", p.name);
+    assert.equal(p.cat === "unknown", p.dog === "unknown", p.name);
   }
 });
 test("뭉뚱그린 이름은 자세한 이름이 있으면 뺀다", () => {
@@ -63,9 +66,9 @@ test("질문마다 센 답의 합이 전체와 맞는다", () => {
   assert.equal(answers, record(data, plants[0].id).answers);
 });
 test("붙여 넣은 답에서 화분 이름을 나온 순서대로 찾는다", () => {
-  assert.deepEqual(fromText(""), { ids: [], ask: [], miss: [] });
-  assert.deepEqual(fromText("오늘 날씨가 좋네요"), { ids: [], ask: [], miss: [] });
-  assert.deepEqual(fromText("1. **스킨 답서스**: 튼튼해요\n2. 몬스테라\n3. 스킨답서스 또"), { ids: ["pothos", "monstera"], ask: [], miss: [] }, "띄어쓰기가 달라도 한 번만");
+  assert.deepEqual(fromText(""), { ids: [], ask: [], miss: [], maybe: [] });
+  assert.deepEqual(fromText("오늘 날씨가 좋네요"), { ids: [], ask: [], miss: [], maybe: [] });
+  assert.deepEqual(fromText("1. **스킨 답서스**: 튼튼해요\n2. 몬스테라\n3. 스킨답서스 또"), { ids: ["pothos", "monstera"], ask: [], miss: [], maybe: [] }, "띄어쓰기가 달라도 한 번만");
   assert.deepEqual(fromText("호접란을 추천해요").ids, ["phalaenopsis"], "호접란 속의 접란을 따로 세지 않는다");
   assert.deepEqual(fromText("고무나무(뱅갈고무나무)").ids, ["bengal"], "자세한 이름이 있으면 뭉뚱그린 이름은 뺀다");
   assert.deepEqual(fromText("극락조 \\(여인초\\)").ids, ["strelitzia", "ravenala"], "마크다운 역슬래시");
@@ -76,12 +79,12 @@ test("붙여 넣은 답에서 화분 이름을 나온 순서대로 찾는다", (
   assert.deepEqual(fromText("- 고비·부처손: 습한 곳\n- 고비 및 부처손 (양치류)\n- 고비\n- **고비** (Osmunda)").ids, ["osmunda", "selaginella"], "목록에 놓인 고비");
 });
 test("돈나무는 어느 식물인지 모르면 학명을 물어볼 것으로 둔다", () => {
-  assert.deepEqual(fromText("돈나무가 좋아요"), { ids: [], ask: ["돈나무"], miss: [] });
-  assert.deepEqual(fromText("돈나무 (파키라)"), { ids: ["pachira"], ask: [], miss: [] });
-  assert.deepEqual(fromText("금전수(돈나무)와 파키라"), { ids: ["zz", "pachira"], ask: [], miss: [] });
-  assert.deepEqual(fromText("금전수, 그리고 돈나무"), { ids: ["zz"], ask: ["돈나무"], miss: [] });
-  assert.deepEqual(fromText("1. **금전수** (돈나무): 물을 적게"), { ids: ["zz"], ask: [], miss: [] }, "마크다운 굵게");
-  assert.deepEqual(fromText("**돈나무** (파키라)와 `스킨답서스`"), { ids: ["pachira", "pothos"], ask: [], miss: [] }, "마크다운 굵게와 코드");
+  assert.deepEqual(fromText("돈나무가 좋아요"), { ids: [], ask: ["돈나무"], miss: [], maybe: [] });
+  assert.deepEqual(fromText("돈나무 (파키라)"), { ids: ["pachira"], ask: [], miss: [], maybe: [] });
+  assert.deepEqual(fromText("금전수(돈나무)와 파키라"), { ids: ["zz", "pachira"], ask: [], miss: [], maybe: [] });
+  assert.deepEqual(fromText("금전수, 그리고 돈나무"), { ids: ["zz"], ask: ["돈나무"], miss: [], maybe: [] });
+  assert.deepEqual(fromText("1. **금전수** (돈나무): 물을 적게"), { ids: ["zz"], ask: [], miss: [], maybe: [] }, "마크다운 굵게");
+  assert.deepEqual(fromText("**돈나무** (파키라)와 `스킨답서스`"), { ids: ["pachira", "pothos"], ask: [], miss: [], maybe: [] }, "마크다운 굵게와 코드");
 });
 test("받아 둔 원문에서 GenRank가 뽑은 화분을 거의 다 찾는다", { skip: !existsSync("data") && "data/가 없는 곳(새 워크트리, CI)" }, () => {
   let want = 0, got = 0;
@@ -138,21 +141,22 @@ test("인용문에서 목록 기호와 각주 번호를 지운다", () => {
 });
 test("표에 없는 이름은 조용히 빼지 않고 확인하지 못한 이름으로 돌려준다", () => {
   const got = fromText("개업 선물로는 호접란, 백합, 돈나무, 스투키, 여인초가 좋습니다. 소철도 인기예요.");
-  assert.deepEqual(got, { ids: ["phalaenopsis", "stuckyi", "ravenala", "sago"], ask: ["돈나무"], miss: ["백합"] });
+  assert.deepEqual(fromText("개업 선물로는 호접란, 프리지아, 스투키가 좋습니다.").miss, ["프리지아"]);
+  assert.deepEqual(got, { ids: ["phalaenopsis", "lily", "stuckyi", "ravenala", "sago"], ask: ["돈나무"], miss: [], maybe: [] });
   assert.equal(plant("sago").verdict, "toxic"); assert.match(plant("sago").ref, /\/sago-palm$/);
   assert.deepEqual(fromText("멕시코소철과 소철").ids, ["zamia", "sago"], "멕시코소철 속의 소철을 따로 세지 않는다");
-  assert.deepEqual(fromText("평화의 백합"), { ids: ["peace-lily"], ask: [], miss: [] }, "평화의 백합 속의 백합은 세지 않는다");
-  assert.deepEqual(fromText("백합과 튤립, 그리고 백합").miss, ["백합", "튤립"], "나온 순서대로 한 번씩");
-  assert.deepEqual(fromText("보틀 트리와 수국", ["보틀트리", "돈나무", "호접란"]), { ids: [], ask: [], miss: ["보틀트리", "수국"] }, "GenRank 답에 나온 표 밖 이름도 찾고, 표에 있는 이름은 miss가 아니다");
+  assert.deepEqual(fromText("평화의 백합"), { ids: ["peace-lily"], ask: [], miss: [], maybe: [] }, "평화의 백합 속의 백합은 세지 않는다");
+  assert.deepEqual(fromText("프리지아와 수선화, 그리고 프리지아").miss, ["프리지아", "수선화"], "나온 순서대로 한 번씩");
+  assert.deepEqual(fromText("보틀 트리와 프리지아", ["보틀트리", "돈나무", "호접란"]), { ids: [], ask: [], miss: ["보틀트리", "프리지아"], maybe: [] }, "GenRank 답에 나온 표 밖 이름도 찾고, 표에 있는 이름은 miss가 아니다");
   for (const n of [...UNLISTED, ...unmatched(data)]) assert.equal(idOf(n), null, `${n}: 표에 있는 이름이 표 밖 이름에 섞임`);
 });
 test("동양란은 서양란으로 바꿔 부르지 않는다", () => {
   assert.equal(idOf("동양란"), null);
-  assert.deepEqual(fromText("동양란을 보냅니다"), { ids: [], ask: [], miss: ["동양란"] });
+  assert.deepEqual(fromText("동양란을 보냅니다"), { ids: [], ask: [], miss: ["동양란"], maybe: [] });
 });
 test("찾기 칸의 글자가 표에 없는 이름이면 알려 준다", () => {
-  assert.deepEqual(unlisted("백합"), ["백합"]);
-  assert.deepEqual(unlisted("백"), [], "한 글자로는 알리지 않는다");
+  assert.deepEqual(unlisted("프리지아"), ["프리지아"]);
+  assert.deepEqual(unlisted("프"), [], "한 글자로는 알리지 않는다");
   assert.deepEqual(unlisted("스파티필름"), []);
   assert.deepEqual(unlisted("돈나무"), [], "돈나무는 표에 없는 이름이 아니라 두 식물에 함께 쓰는 이름");
   assert.deepEqual(shared("돈나무"), ["돈나무"]);
@@ -266,7 +270,46 @@ test("받아 둔 원문으로 다시 찾아도 기록의 반려동물 문장과 
   }
 });
 test("질문 쪽 제목에는 그 질문이 들어가고 서로 다르다", () => {
-  const titles = data.questions.map(askTitle);
+  const titles = data.questions.map((q) => askTitle(q));
   assert.equal(new Set(titles).size, data.questions.length);
   for (const [i, q] of data.questions.entries()) assert.ok(titles[i].includes(q.text));
+});
+test("판정은 고른 동물을 따른다: 백합은 고양이에게만 해롭다", () => {
+  const lily = plant("lily");
+  assert.equal(lily.sci, "Lilium"); assert.match(lily.ref, /toxic-and-non-toxic-plants\/lily$/);
+  assert.equal(verdictOf(lily, "cat"), "toxic"); assert.equal(verdictOf(lily, "dog"), "safe"); assert.equal(verdictOf(lily, "both"), "toxic");
+  assert.equal(onlyFor(lily), "cat"); assert.equal(onlyFor(plant("daylily")), "cat");
+  assert.equal(onlyFor(plant("tulip")), null); assert.equal(onlyFor(plant("areca")), null);
+  for (const id of ["tulip", "mum", "hydrangea", "kalanchoe", "lavender", "eucalyptus", "yucca"]) for (const pet of ["cat", "dog", "both"] as const) assert.equal(verdictOf(plant(id), pet), "toxic", id);
+  for (const pet of ["cat", "dog", "both"] as const) { assert.equal(verdictOf(plant("rose"), pet), "safe"); assert.equal(verdictOf(plant("pilea"), pet), "unknown"); }
+  assert.deepEqual(plants.filter((p) => onlyFor(p)).map((p) => p.id), ["lily", "daylily"], "두 목록의 판정이 다른 식물");
+});
+test("고른 동물에 따라 해로운 화분이 든 답, 바꿀 화분, 엇갈린 화분이 달라진다", () => {
+  const a = (model: string, plants: string[], pet: string | null, said?: { line: string; plants: string[] }[]) => ({ model, plants, other: [], pet, ...(said ? { said } : {}) });
+  const week = [a("m1", ["lily"], "고양이가 있다면 백합은 피하세요", [{ line: "고양이가 있다면 백합은 피하세요", plants: ["lily"] }]), a("m2", ["lily", "rose"], null)];
+  const q: Question = { slug: "s", label: "l", text: "t", weeks: { "2026-12-20": week } };
+  assert.equal(talk(q, "cat").toxic, 2); assert.equal(talk(q, "dog").toxic, 0); assert.equal(talk(q, "both").toxic, 2);
+  assert.equal(talk(q, "cat").quiet, 1); assert.equal(talk(q, "dog").quiet, 0);
+  assert.deepEqual(clash(week, "cat").map((c) => c.plant.id), ["lily"]); assert.deepEqual(clash(week, "dog"), []); assert.deepEqual(clash(week).map((c) => c.plant.id), ["lily"]);
+  assert.ok(swaps(data, null, data.weeks.at(-1)!, [], "dog").some((p) => p.id === "lily"), "강아지만 키우면 백합은 독성 없는 식물이다");
+  assert.ok(!swaps(data, null, data.weeks.at(-1)!, [], "cat").some((p) => p.id === "lily"));
+  assert.ok(!swaps(data, null, data.weeks.at(-1)!, [], "both").some((p) => p.id === "lily"), "둘 다 키우면 한쪽에라도 해로운 화분으로 바꾸지 않는다");
+});
+test("붙여 넣은 답의 이름은 조용히 빠지지 않는다", () => {
+  assert.deepEqual(fromText("집사님께는 장미와 튤립, 프리지아를 추천드려요!"), { ids: ["rose", "tulip"], ask: [], miss: ["프리지아"], maybe: [] });
+  assert.deepEqual(fromText("거실에는 백합, 장미, 스토크가 잘 어울려요"), { ids: ["lily", "rose"], ask: [], miss: [], maybe: ["스토크"] }, "아는 이름 옆에 나란히 놓인 모르는 말");
+  assert.deepEqual(fromText("1. **산세베리아**: 물을 적게\n2. **몬스테라**: 잎이 큼\n3. **용신목**: 선인장류\n4. 물주기: 2주에 한 번").maybe, ["용신목"], "목록의 머리말. 물주기는 식물 이름이 아니다");
+  assert.deepEqual(guess("황칠나무와 공작고사리를 들였어요."), ["황칠나무", "공작고사리"], "식물 이름에 흔한 끝말");
+  assert.deepEqual(guess("금전수: 재물, 번영을 뜻합니다. 스킨답서스는 잎이 넓고, 물을 좋아합니다."), [], "이름 옆의 풀이는 식물 이름으로 집지 않는다");
+  assert.deepEqual(guess("오늘 날씨가 좋네요. 물주기, 햇빛, 통풍을 챙기세요."), []);
+});
+test("표의 이름이 들어 있지만 다른 식물이거나 과 이름이면 맞추지 않는다", () => {
+  assert.deepEqual(fromText("사막의 장미와 장미허브"), { ids: [], ask: [], miss: ["사막의장미", "장미허브"], maybe: [] });
+  assert.deepEqual(fromText("산세베리아는 백합과 식물이고 거베라는 국화과입니다. 사과는 장미과.").ids, ["snake-plant"]);
+  assert.deepEqual(fromText("백합과 장미를 함께 꽂아요").ids, ["lily", "rose"], "백합과 뒤에 다른 이름이 오면 과 이름이 아니다");
+  assert.deepEqual(fromText("튤립나무 아래 수레국화").ids, []);
+});
+test("제목은 고른 동물을 따른다", () => {
+  assert.match(homeTitle("dog"), /강아지에게/); assert.match(homeTitle("both"), /고양이와 강아지에게/); assert.match(homeTitle(), /고양이에게/);
+  assert.match(askTitle(data.questions[0], "dog"), /강아지에게/); assert.ok(!/고양이/.test(askTitle(data.questions[0], "dog")));
 });

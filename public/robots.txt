@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gkdmsgus.github.io/can-i-chew/sitemap.xml
