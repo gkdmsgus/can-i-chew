@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { askAgain, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
+import { askAgain, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, shared, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
 import { noteText } from "../src/note.ts";
 import { ics, late, nextLook, upcoming } from "../src/calendar.ts";
 
@@ -154,7 +154,9 @@ test("찾기 칸의 글자가 표에 없는 이름이면 알려 준다", () => {
   assert.deepEqual(unlisted("백합"), ["백합"]);
   assert.deepEqual(unlisted("백"), [], "한 글자로는 알리지 않는다");
   assert.deepEqual(unlisted("스파티필름"), []);
-  assert.deepEqual(unlisted("돈나무"), ["돈나무"]);
+  assert.deepEqual(unlisted("돈나무"), [], "돈나무는 표에 없는 이름이 아니라 두 식물에 함께 쓰는 이름");
+  assert.deepEqual(shared("돈나무"), ["돈나무"]);
+  assert.deepEqual(shared("금전수"), []);
   assert.deepEqual(unlisted("보틀", ["보틀트리"]), ["보틀트리"]);
 });
 test("한 주의 답에 나왔지만 표에 없는 이름을 모은다", () => {

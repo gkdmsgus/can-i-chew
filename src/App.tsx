@@ -3,7 +3,7 @@ import shelfJson from "./data/shelf.json" with { type: "json" };
 import { ics, late, upcoming } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
 import { drawNote, noteText } from "./note";
-import { askAgain, fromText, josa, latest, newSince, origin, PET, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, unlisted, unmatched, type Pet, type Plant, type Question, type Shelf } from "./shelf";
+import { askAgain, fromText, josa, latest, newSince, origin, PET, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, shared, unlisted, unmatched, type Pet, type Plant, type Question, type Shelf } from "./shelf";
 
 const data = shelfJson as Shelf;
 const BASE = import.meta.env.BASE_URL;
@@ -272,7 +272,7 @@ function Said({ q, pet }: { q: Question; pet: Pet }) {
       <h3>반려동물 이야기를 꺼낸 답은 묻는 말에 따라 달랐습니다</h3>
       <ul className="bars">{each.map(({ x, t: n }) => <li key={x.slug} data-on={x.slug === q.slug || undefined}><span>{x.label}</span><span className="bar" aria-hidden="true"><i style={{ width: `${n.answers ? (n.pet / n.answers) * 100 : 0}%` }} /></span><a href={asked(x)} aria-label={`GenRank.com에서 “${x.text}” 답 보기: 답 ${n.answers}개 중 ${n.pet}개`}>답 {n.answers}개 중 {n.pet}개</a></li>)}</ul>
       <p>“{q.text}” 질문의 답 {t.answers}개({t.weeks}주)에서 반려동물 이야기가 나온 답은 <b>{t.pet}개</b>입니다. {day(week)} 주에 나온 답은 이렇습니다.</p>
-      <ul>{answers.map((a) => <li key={a.model} data-pet={a.pet ? "yes" : undefined}><b>{short(a.model)}</b><span>{a.plants.slice(0, 4).map((id) => plant(id).name).join(", ")}{a.plants.length > 4 && ` 외 ${a.plants.length - 4}개`}</span><q>{a.pet ?? "반려동물 이야기 없음"}</q></li>)}</ul>
+      <ul>{answers.map((a) => <li key={a.model} data-pet={a.pet ? "yes" : undefined}><b>{short(a.model)}</b><span>{a.plants.length === 0 ? "표에 있는 화분 없음" : a.plants.slice(0, 4).map((id) => plant(id).name).join(", ")}{a.plants.length > 4 && ` 외 ${a.plants.length - 4}개`}</span><q>{a.pet ?? "반려동물 이야기 없음"}</q></li>)}</ul>
       <p className="src links"><a href={asked(q)}>GenRank에서 이 질문 보기</a></p>
     </section>
   );
@@ -290,6 +290,7 @@ function Mine({ pet }: { pet: Pet }) {
   const shown = key ? order.filter((p) => [p.name, ...p.alt].some((n) => n.replace(/\s/g, "").includes(key))) : order.filter((p, i) => all || i < 14 || mine.includes(p.id));
   const cur = data.weeks.at(-1)!;
   const none = find ? unlisted(find, OTHER) : [];
+  const two = find ? shared(find) : [];
   const fresh = useMemo(() => newSince(data, data.weeks.at(-2)!), []);
   return (
     <section className="mine" id="mine">
@@ -297,7 +298,8 @@ function Mine({ pet }: { pet: Pet }) {
       <p>있는 것을 누르세요. 이 기기에만 저장됩니다.</p>
       <input className="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="화분 이름 찾기" aria-label="화분 이름 찾기" />
       <div className="chips">{shown.map((p) => <button key={p.id} aria-pressed={mine.includes(p.id)} className={mine.includes(p.id) ? p.verdict : ""} onClick={() => flip(p.id)}>{p.name}</button>)}{!find && <button className="more" onClick={() => setAll(!all)}>{all ? "줄여서 보기" : `나머지 ${order.length - shown.length}가지`}</button>}</div>
-      {find && (shown.length === 0 || none.length > 0) && <p role="status">{none.length > 0 ? <>‘{none.slice(0, 4).join(", ")}’{josa(none.slice(0, 4).at(-1)!, "은는").slice(-1)} 표에 없는 이름이라 확인하지 못했습니다. 괜찮다는 뜻이 아닙니다.{shown.length > 0 && " 위에 보이는 것은 이름에 같은 글자가 든 다른 화분입니다."} </> : "표에 없는 화분입니다. 괜찮다는 뜻이 아닙니다. "}학명을 알면 <a href={ASPCA}>ASPCA 목록</a>에서 찾아보세요.</p>}
+      {find && two.length > 0 && <p role="status">‘{two[0]}’는 금전수(해로워요)와 파키라(괜찮아요)에 함께 쓰는 이름입니다. 꽃집에서 학명을 물어보세요.</p>}
+      {find && two.length === 0 && (shown.length === 0 || none.length > 0) && <p role="status">{none.length > 0 ? <>‘{none.slice(0, 4).join(", ")}’{josa(none.slice(0, 4).at(-1)!, "은는").slice(-1)} 표에 없는 이름이라 확인하지 못했습니다. 괜찮다는 뜻이 아닙니다.{shown.length > 0 && " 위에 보이는 것은 이름에 같은 글자가 든 다른 화분입니다."} </> : "표에 없는 화분입니다. 괜찮다는 뜻이 아닙니다. "}학명을 알면 <a href={ASPCA}>ASPCA 목록</a>에서 찾아보세요.</p>}
       {mine.length > 0 && (
         <div className="move" aria-live="polite">
           {of("toxic").length > 0 && <><h3>{josa(PET[pet].who, "이가")} 못 가는 곳으로 옮길 것</h3><ul>{of("toxic").map((p) => <li key={p.id}><a href={`${BASE}p/${p.id}/`}>{p.name}</a>: 씹으면 {p.sign}. {thisWeek(data, p.id, cur).named > 0 && <small>{day(cur)} 주에 권한 답 {thisWeek(data, p.id, cur).named}개, 그중 반려동물 이야기를 한 답 {thisWeek(data, p.id, cur).warned}개</small>}</li>)}</ul></>}

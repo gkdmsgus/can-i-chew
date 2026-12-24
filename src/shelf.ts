@@ -52,10 +52,16 @@ export function fromText(text: string, more: string[] = []): { ids: string[]; as
 /** GenRank가 답에서 뽑았지만 표에 없는 이름 모두 (모든 질문, 모든 주) */
 export const unmatched = (s: Shelf) => [...new Set(s.questions.flatMap((q) => Object.values(q.weeks).flat().flatMap((a) => a.other)))];
 
+/** 찾기 칸에 적은 글자가 두 식물에 함께 쓰는 이름(돈나무)과 겹치면 그 이름들. */
+export function shared(find: string) {
+  const key = bare(find);
+  return key.length < 2 ? [] : AMBIG.filter((n) => n.includes(key) || key.includes(n));
+}
+
 /** 찾기 칸에 적은 글자가 표에 없는 이름과 겹치면 그 이름들. 이름에 그 글자가 든 다른 화분만 보이고 끝나지 않게 한다. */
 export function unlisted(find: string, more: string[] = []) {
   const key = bare(find);
-  return key.length < 2 ? [] : [...new Set([...UNLISTED, ...AMBIG, ...more].map(bare))].filter((n) => !byName.has(n) && (n.includes(key) || key.includes(n)));
+  return key.length < 2 ? [] : [...new Set([...UNLISTED, ...more].map(bare))].filter((n) => !byName.has(n) && (n.includes(key) || key.includes(n)));
 }
 
 /** 답에서 반려동물 이야기를 꺼낸 첫 줄. "반려식물"은 세지 않는다. */
