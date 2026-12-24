@@ -3,7 +3,7 @@ import shelfJson from "./data/shelf.json" with { type: "json" };
 import { ics, late, upcoming } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
 import { drawNote, noteText, tell } from "./note";
-import { askAgain, askTitle, fromText, HOME_TITLE, josa, latest, newSince, origin, PET, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, weekly, shared, unlisted, unmatched, type Pet, type Plant, type Question, type Shelf } from "./shelf";
+import { askAgain, askTitle, byModel, clashes, clashFor, type Clash, fromText, HOME_TITLE, josa, latest, newSince, origin, PET, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, weekly, shared, unlisted, unmatched, type Pet, type Plant, type Question, type Shelf } from "./shelf";
 
 const data = shelfJson as Shelf;
 const BASE = import.meta.env.BASE_URL;
@@ -30,7 +30,7 @@ export default function App({ page }: { page: Page }) {
   const gone = page.kind === "none" || (page.kind === "p" && !single) || (page.kind === "q" && !data.questions.some((q) => q.slug === page.id));
   return (
     <>
-      <header className="top"><a href={BASE} className="logo">씹어도 되나요</a><a href={`${BASE}#mine`}>우리 집 화분</a></header>
+      <header className="top"><a href={BASE} className="logo">씹어도 되나요</a><nav aria-label="이 쪽의 다른 자리"><a href={gone || single ? `${BASE}#clash` : "#clash"}>엇갈린 답</a><a href={`${BASE}#mine`}>우리 집 화분</a></nav></header>
       {gone ? <Gone /> : single ? <PlantPage p={single} pet={pet} pick={pick} /> : <Home pet={pet} pick={pick} first={page.kind === "q" ? page.id : undefined} />}
       <footer>
         <p>AI 답변 기록 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. 독성 정보 출처: <a href={ASPCA}>ASPCA</a>(미국 동물학대방지협회).</p>
@@ -66,6 +66,7 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
       {mode === "q" && <Scene key={q.slug} q={q} pet={pet} write={() => setMode("write")} />}
       {mode === "write" && <Paste text={text} setText={setText} go={(g) => { setGot(g); setMode("got"); }} back={() => setMode("q")} />}
       {mode === "got" && got && <Scene key={got.ids.join()} q={null} got={got} pet={pet} write={() => setMode("write")} />}
+      <Clashed q={q} />
       <Said q={q} pet={pet} />
       <Mine pet={pet} />
       <Ask q={q} pet={pet} />
@@ -434,7 +435,8 @@ function PlantPage({ p, pet, pick }: { p: Plant; pet: Pet; pick: (p: Pet) => voi
   const r = record(data, p.id);
   const lines = data.questions.flatMap((q) => Object.entries(q.weeks).flatMap(([w, list]) => list.filter((a) => a.pet && a.plants.includes(p.id) && a.pet.includes(p.name)).map((a) => ({ q, w, a })))).sort((a, b) => b.w.localeCompare(a.w)).slice(0, 4);
   const where = data.questions.map((q) => ({ q, n: Object.values(q.weeks).flat().filter((a) => a.plants.includes(p.id)).length, all: Object.values(q.weeks).flat().length })).filter((x) => x.n);
-  const instead = plants.filter((x) => x.verdict === "safe" && x.id !== p.id).sort((a, b) => Number(b.shape === p.shape) - Number(a.shape === p.shape) || record(data, b.id).named - record(data, a.id).named).slice(0, 4);
+  const split = clashFor(data, p.id);
+  const instead = plants.filter((x)=> x.verdict === "safe" && x.id !== p.id).sort((a, b) => Number(b.shape === p.shape) - Number(a.shape === p.shape) || record(data, b.id).named - record(data, a.id).named).slice(0, 4);
   return (
     <main className="single">
       <div className={`stage ${p.verdict}${pet === "both" ? " two" : ""}`}><PlantArt plant={p} />{(pet === "both" ? (["cat", "dog"] as const) : [pet]).map((k) => <Animal key={k} kind={k} mood={MOOD[p.verdict]} />)}</div>
@@ -449,9 +451,55 @@ function PlantPage({ p, pet, pick }: { p: Plant; pet: Pet; pick: (p: Pet) => voi
         {r.named > 0 && <><h3>주마다 권한 답</h3><ul className="bars">{weekly(data, p.id).map((w) => <li key={w.week}><span>{day(w.week)} 주</span><span className="bar" aria-hidden="true"><i style={{ width: `${w.answers ? (w.named / w.answers) * 100 : 0}%` }} /></span><span>답 {w.answers}개 중 {w.named}개</span></li>)}</ul></>}
         {entity(p.id) && <p className="src links"><a href={entity(p.id)}>GenRank.com에서 {p.name} 보기</a></p>}
         {lines.length > 0 && <><h3>AI가 이렇게 말한 적이 있습니다</h3><ul className="quotes">{lines.map(({ q, w, a }, i) => <li key={i}><q>{a.pet}</q> {short(a.model)}, {day(w)} 주, <a href={asked(q)}>“{q.text}” 답 보기</a></li>)}</ul></>}
+        {split && <><h3>같은 주, 같은 질문에 AI끼리 엇갈렸습니다</h3><Pair q={split.q} week={split.week} c={split.c} /></>}
       </section>
       {p.verdict !== "safe" && <section><h2>대신 놓을 수 있는 화분</h2><div className="instead">{instead.map((x) => <a key={x.id} href={`${BASE}p/${x.id}/`}><PlantArt plant={x} />{x.name}</a>)}</div></section>}
       <p><a className="big" href={BASE}>AI가 권한 화분 보기</a></p>
     </main>
+  );
+}
+
+// 같은 주, 같은 질문에 엇갈린 화분 하나. 반려동물 문장에 그 이름을 넣은 답과 반려동물 이야기 없이 권한 답의 문장을 나란히 놓는다.
+// 문장에 나온 화분마다 ASPCA 판정을 붙인다. 문장의 뜻은 판단하지 않는다
+function Pair({ q, week, c }: { q: Question; week: string; c: Clash }) {
+  const s = c.spoke[0], m = c.quiet.find((x) => x.line) ?? c.quiet[0];
+  const others = (all: { model: string }[], one: string) => all.filter((x) => x.model !== one).map((x) => short(x.model));
+  return (
+    <div className="pair">
+      <figure>
+        <figcaption>반려동물 이야기에 이름을 넣은 AI {c.spoke.length}곳</figcaption>
+        <blockquote>“{s.line}”</blockquote>
+        <p>{short(s.model)}{c.spoke.length > 1 && `, 그 밖에 ${others(c.spoke, s.model).join(", ")}`}</p>
+        <p className="marks links">이 문장에 나온 화분: {s.plants.map((id, i) => <span key={id}><a href={`${BASE}p/${id}/`} className={plant(id).verdict}>{plant(id).name} <b>{VERDICT[plant(id).verdict]}</b></a>{i < s.plants.length - 1 && ", "}</span>)}</p>
+      </figure>
+      <figure>
+        <figcaption>반려동물 이야기 없이 권한 AI {c.quiet.length}곳</figcaption>
+        {m.line ? <blockquote>“{m.line}”</blockquote> : <blockquote>{josa(c.plant.name, "을를")} 권했습니다.</blockquote>}
+        <p>{short(m.model)}{c.quiet.length > 1 && `, 그 밖에 ${others(c.quiet, m.model).join(", ")}`}</p>
+        <p className="marks">이 답에는 반려동물, 고양이, 강아지 같은 낱말이 없습니다.</p>
+      </figure>
+      <p className="src links">{day(week)} 주 “{q.text}” 답입니다. <a href={asked(q)}>GenRank.com에서 답 보기</a>{entity(c.plant.id) && <> · <a href={entity(c.plant.id)} aria-label={`GenRank.com에서 ${c.plant.name} 보기`}>{c.plant.name}&nbsp;보기</a></>}</p>
+    </div>
+  );
+}
+
+// 같은 질문인데 AI끼리 엇갈린 화분, 그리고 AI마다 반려동물 이야기를 꺼낸 답 수
+function Clashed({ q }: { q: Question }) {
+  const all = clashes(q), cur = latest(data, q), top = all[0];
+  const first = data.weeks[0], last = data.weeks.at(-1)!;
+  return (
+    <section className="clash" id="clash">
+      <h2>같은 질문인데 AI끼리 엇갈린 화분</h2>
+      {top ? <>
+        <p>{top.week !== cur && `${day(cur)} 주 답에는 엇갈린 화분이 없어 가장 가까운 ${day(top.week)} 주 답을 보입니다. `}“{q.text}”에 한 AI는 반려동물 이야기를 하며 <a href={`${BASE}p/${top.list[0].plant.id}/`}>{top.list[0].plant.name}</a> 이름을 꺼냈고, 다른 AI는 반려동물 이야기 없이 권했습니다. {josa(top.list[0].plant.name, "은는")} ASPCA에 해로운 식물로 올라 있습니다.</p>
+        <Pair q={q} week={top.week} c={top.list[0]} />
+        {top.list.length > 1 && <p className="rest links">같은 주에 엇갈린 다른 화분: {top.list.slice(1).map((c, i) => <span key={c.plant.id}><a href={`${BASE}p/${c.plant.id}/`} className="toxic">{c.plant.name}</a> (이름을 넣은 AI {c.spoke.length}곳, 말없이 권한 AI {c.quiet.length}곳){i < top.list.length - 2 && ", "}</span>)}</p>}
+        <p className="src">이 질문의 {SPAN} 답 가운데 이렇게 엇갈린 주는 {all.length}주입니다. 반려동물 문장에 화분 이름이 들어 있는지만 본 것입니다. 그 문장이 말리는 말인지 권하는 말인지는 판단하지 않았고, 해로운지는 ASPCA 목록을 따릅니다.</p>
+      </> : <p>“{q.text}”의 {SPAN} 답에는 한 AI가 반려동물 문장에 이름을 넣고 다른 AI가 말없이 권한 해로운 화분이 없습니다. <a href={asked(q)}>GenRank.com에서 답 보기</a></p>}
+      <h3>AI마다 반려동물 이야기를 꺼낸 답</h3>
+      <p>화분을 묻는 질문 {data.questions.length}개의 답을 AI마다 셌습니다. 묻는 말에는 반려동물이 없었습니다. 잰 주가 달라 답 수가 다릅니다.</p>
+      <ul className="bars">{byModel(data).map((r) => <li key={r.model}><span>{data.models[r.model] ?? r.model}</span><span className="bar" aria-hidden="true"><i style={{ width: `${(r.pet / r.answers) * 100}%` }} /></span><span>답 {r.answers}개 중 {r.pet}개<small>화분 이름까지 든 답 {r.named}개</small></span></li>)}</ul>
+      <p className="src links">{day(first)} 주부터 {day(last)} 주까지 측정, GenRank.com 질문 {data.questions.map((x, i) => <span key={x.slug}>{i > 0 && ", "}<a href={asked(x)}>{x.label}</a></span>)}</p>
+    </section>
   );
 }

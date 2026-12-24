@@ -10,6 +10,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:10px 12px;min-height:44px}
 :focus-visible{outline:3px solid var(--leaf);outline-offset:3px;border-radius:6px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:8px var(--side)}
+.top nav{display:flex;gap:0 18px}
 .top a{padding:8px 0;min-height:44px;display:inline-flex;align-items:center}.logo{text-decoration:none;font-size:20px;color:var(--leaf)}
 .back{margin:0 var(--side) 6px;background:var(--paper);border-radius:14px;padding:12px 16px}.back p{margin:0}.back .src{margin-top:6px}
 /* 글 속 링크: 줄 높이는 그대로 두고 누르는 높이만 44px를 넘긴다. 링크만 늘어선 줄(.links)은 줄 사이도 벌려 위아래 링크가 겹치지 않게 한다 */
@@ -83,13 +84,21 @@ section h2{font-size:clamp(25px,5vw,33px);line-height:1.25;margin:0 0 10px}
 .said li q{grid-column:2;color:var(--dim);quotes:none}.said li[data-pet] q{color:var(--leaf);font-weight:600}
 .src{font-size:15px;color:var(--dim)}
 .said h3{font-size:18px;margin:26px 0 6px}
-.said .bars,.single .bars{list-style:none;margin:0 0 26px;padding:0}
-.said .bars li,.single .bars li{display:grid;grid-template-columns:8em 1fr 8.5em;align-items:center;gap:0 14px;padding:7px 0;border:0}
+.said .bars,.single .bars,.clash .bars{list-style:none;margin:0 0 26px;padding:0}
+.said .bars li,.single .bars li,.clash .bars li{display:grid;grid-template-columns:8em 1fr 8.5em;align-items:center;gap:0 14px;padding:7px 0;border:0}
 .single .bars li{font-variant-numeric:tabular-nums}.single .bars li>span:last-child{justify-self:end}.single .bar{background:var(--sun)}.single h3{font-size:18px;margin:20px 0 4px}
 .bars li[data-on]{font-weight:600}
 .bar{height:12px;background:var(--wall);border-radius:0 4px 4px 0}.bar i{display:block;height:100%;background:var(--dim);border-radius:0 4px 4px 0}
 .bars li[data-on] .bar i{background:var(--ink)}
 .bars li>a{padding-block:0;justify-self:end;min-height:44px;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}
+.clash{padding:40px max(20px,calc(50vw - 340px)) 46px;scroll-margin-top:8px}.clash>p{margin:0 0 10px}
+.clash h3{font-size:18px;margin:30px 0 6px}.clash .bars{margin-top:14px}.clash .bars li{grid-template-columns:10.5em 1fr 9.5em;font-variant-numeric:tabular-nums}.clash .bar{background:var(--sun)}
+.clash .bars small{display:block;font-size:14px;color:var(--dim)}.clash .rest{margin:6px 0 10px}
+.pair{display:grid;gap:12px;margin:16px 0 4px}
+.pair figure{margin:0;padding:16px 18px 12px;background:var(--paper);border-radius:14px}.pair figcaption{font-weight:600}
+.pair blockquote{margin:8px 0;font-size:18px;line-height:1.5}
+.pair figure p{margin:0;font-size:15px;color:var(--dim)}.pair .marks:not(.links){margin-top:8px}.pair .marks b{font-weight:600}.pair .marks>span{display:inline-block;white-space:pre}.pair>.src{margin:0}
+@media(min-width:700px){.pair{grid-template-columns:1fr 1fr}.pair>.src{grid-column:1/-1}}
 .find{width:100%;max-width:340px;height:48px;padding:0 16px;margin-bottom:12px;border:1px solid var(--edge);border-radius:12px;background:var(--paper)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{background:var(--paper);border-radius:12px;padding:8px 14px}
@@ -119,5 +128,5 @@ footer{background:var(--ink);color:var(--foot);padding:26px var(--side) 44px;fon
 @keyframes shake{25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}
 @media(min-width:561px){.floor .write{display:inline-flex;align-items:center;margin:0 0 0 18px;vertical-align:middle}}
 @media(min-width:900px){main>h1 br{display:none}main>h1{font-size:46px}.asks,.pick{padding-top:10px}.lede{font-size:17px}}
-@media(max-width:560px){.asks{gap:0 14px;font-size:15px}.pot .art{width:88%}.said li{grid-template-columns:1fr}.said li q{grid-column:1}.tag{font-size:13px}.quote{font-size:16px}.said .bars li,.single .bars li{grid-template-columns:1fr auto}.instead{grid-template-columns:repeat(2,1fr);gap:14px 8px}.walker.two{width:50px}.shelf{--apart:8%;--lo:15%;--hi:85%}.bars .bar{grid-column:1/-1;grid-row:2;margin-top:4px}.card>.art{width:88px}.card>.row{position:sticky;bottom:0;background:var(--paper);margin:0 -24px -18px;padding:10px 24px 14px}}
+@media(max-width:560px){.asks{gap:0 14px;font-size:15px}.pot .art{width:88%}.said li{grid-template-columns:1fr}.said li q{grid-column:1}.tag{font-size:13px}.quote{font-size:16px}.said .bars li,.single .bars li,.clash .bars li{grid-template-columns:1fr auto}.instead{grid-template-columns:repeat(2,1fr);gap:14px 8px}.walker.two{width:50px}.shelf{--apart:8%;--lo:15%;--hi:85%}.bars .bar{grid-column:1/-1;grid-row:2;margin-top:4px}.card>.art{width:88px}.card>.row{position:sticky;bottom:0;background:var(--paper);margin:0 -24px -18px;padding:10px 24px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

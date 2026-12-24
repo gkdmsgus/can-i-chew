@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { askAgain, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, tidy, weekly, askTitle, shared, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
+import { askAgain, byModel, clash, clashes, clashFor, lineOf, petSaid, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, tidy, weekly, askTitle, shared, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
 import { noteText, tell } from "../src/note.ts";
 import { ics, late, nextLook, upcoming } from "../src/calendar.ts";
 
@@ -209,6 +209,61 @@ test("알리는 글에는 질문, 측정 주, 센 숫자, 출처가 있다", () 
   const t = tell({ who: "고양이", text: "키우기 가장 쉬운 실내 식물은?", week: "12월 20일", answers: 6, total: 8, bad: 7, pet: 0 });
   assert.equal(t, "“키우기 가장 쉬운 실내 식물은?” 12월 20일 주 AI 6곳이 많이 권한 화분 8개 중 7개가 고양이에게 해로워요. 반려동물 이야기를 꺼낸 AI는 없었습니다. (출처: GenRank.com, ASPCA)");
   assert.match(tell({ who: "강아지", text: "t", week: "12월 20일", answers: 6, total: 8, bad: 2, pet: 4 }), /강아지에게 해로워요\. 반려동물 이야기를 꺼낸 AI는 4곳입니다\./);
+});
+test("반려동물 문장에 든 화분 이름을 찾는다. 이름 없는 문장과 반려동물 말이 없는 문장은 세지 않는다", () => {
+  assert.deepEqual(petSaid("초보자에게 좋은 반려식물 몬스테라입니다."), []);
+  assert.deepEqual(petSaid("반려동물이 있다면 구입 전에 확인하세요."), []);
+  assert.deepEqual(petSaid("- **몬스테라**: 잎이 커요. 다만 고양이가 있다면 몬스테라나 고무나무류 대신 **아레카야자**가 낫습니다. [3]\n물은 가끔."),
+    [{ line: "다만 고양이가 있다면 몬스테라나 고무나무류 대신 아레카야자가 낫습니다.", plants: ["monstera", "ficus", "areca"] }]);
+  assert.equal(petLine("아레카야자는 반려동물에게 독성이 없는 식물로 안내돼 있어요. ([aspca.org](https://www.aspca.org/x?utm_source=openai))"), "아레카야자는 반려동물에게 독성이 없는 식물로 안내돼 있어요.", "출처 링크는 문장에서 뺀다");
+});
+test("답에서 그 화분이 처음 나온 문장. 제목 줄뿐이면 다음 문장을 잇는다", () => {
+  assert.equal(lineOf("거실에는 이런 식물이 좋아요.\n1. **몬스테라**: 큰 잎이 시원하게 퍼져 존재감이 확실해요. 관리가 쉬워요.", "monstera"), "몬스테라: 큰 잎이 시원하게 퍼져 존재감이 확실해요.");
+  assert.equal(lineOf("### 몬스테라\n- 잎이 크고 반그늘에서도 잘 자랍니다.", "monstera"), "몬스테라: 잎이 크고 반그늘에서도 잘 자랍니다.");
+  assert.equal(lineOf("아레카야자만 권합니다.", "monstera"), null);
+});
+test("엇갈린 화분: 해로운 화분을 한 답은 반려동물 문장에 넣고 다른 답은 반려동물 이야기 없이 권했다", () => {
+  const a = (model: string, plants: string[], pet: string | null, said?: { line: string; plants: string[] }[], why?: Record<string, string>) => ({ model, plants, other: [], pet, ...(said ? { said } : {}), ...(why ? { why } : {}) });
+  const week = [
+    a("m1", ["monstera", "areca"], "고양이가 있다면 몬스테라 대신 아레카야자", [{ line: "고양이가 있다면 몬스테라 대신 아레카야자", plants: ["monstera", "areca"] }]),
+    a("m2", ["monstera", "pothos"], null, undefined, { monstera: "몬스테라: 잎이 커요." }),
+    a("m3", ["monstera"], null),
+    a("m4", ["pothos"], "반려동물이 있다면 확인하세요"), // 이야기는 꺼냈지만 화분 이름이 없다: 어느 쪽에도 넣지 않는다
+  ];
+  const c = clash(week);
+  assert.equal(c.length, 1, "독성 없는 아레카야자와, 아무도 반려동물 문장에 넣지 않은 스킨답서스는 엇갈린 화분이 아니다");
+  assert.equal(c[0].plant.id, "monstera");
+  assert.deepEqual(c[0].spoke, [{ model: "m1", line: "고양이가 있다면 몬스테라 대신 아레카야자", plants: ["monstera", "areca"] }]);
+  assert.deepEqual(c[0].quiet, [{ model: "m2", line: "몬스테라: 잎이 커요." }, { model: "m3", line: null }]);
+  assert.deepEqual(clash(week.slice(0, 1)), [], "말없이 권한 답이 없으면 엇갈리지 않았다");
+  assert.deepEqual(clash([]), []);
+  const q: Question = { slug: "s", label: "l", text: "t", weeks: { "2026-12-06": week, "2026-12-13": [], "2026-12-20": week.slice(1) } };
+  assert.deepEqual(clashes(q).map((x) => x.week), ["2026-12-06"]);
+});
+test("받은 기록의 엇갈린 화분은 모두 해로운 화분이고 양쪽 답이 서로 다르다", () => {
+  let n = 0;
+  for (const q of data.questions) for (const { week, list } of clashes(q)) for (const c of list) {
+    n++;
+    assert.equal(c.plant.verdict, "toxic");
+    assert.ok(c.spoke.length > 0 && c.quiet.length > 0);
+    for (const s of c.spoke) { assert.ok(s.plants.includes(c.plant.id)); assert.ok(q.weeks[week].find((a) => a.model === s.model)!.pet, "문장에 넣은 답은 반려동물 이야기를 꺼낸 답"); }
+    for (const s of c.quiet) { const a = q.weeks[week].find((x) => x.model === s.model)!; assert.equal(a.pet, null); assert.ok(a.plants.includes(c.plant.id)); assert.ok(!c.spoke.some((x) => x.model === s.model)); }
+  }
+  assert.ok(n > 0);
+  for (const p of plants) { const f = clashFor(data, p.id); if (f) assert.equal(f.c.plant.id, p.id); }
+});
+test("AI마다 센 답의 합이 전체와 맞고 이야기를 꺼낸 비율이 높은 순이다", () => {
+  const rows = byModel(data), sum = (k: "answers" | "pet") => rows.reduce((n, r) => n + r[k], 0);
+  assert.equal(sum("answers"), record(data, plants[0].id).answers);
+  assert.equal(sum("pet"), data.questions.reduce((n, q) => n + talk(q).pet, 0));
+  assert.equal(new Set(rows.map((r) => r.model)).size, rows.length);
+  for (const [i, r] of rows.entries()) { assert.ok(r.named <= r.pet && r.pet <= r.answers && r.answers > 0); if (i) assert.ok(rows[i - 1].pet / rows[i - 1].answers >= r.pet / r.answers); }
+});
+test("받아 둔 원문으로 다시 찾아도 기록의 반려동물 문장과 같다", { skip: !existsSync("data") && "data/가 없는 곳(새 워크트리, CI)" }, () => {
+  for (const q of data.questions) for (const [w, list] of Object.entries(q.weeks)) {
+    const raw = JSON.parse(readFileSync(`data/${q.slug}.${w}.json`, "utf8")) as { responses: { model_id: string; response_text: string }[] };
+    for (const a of list) assert.deepEqual(a.said ?? [], petSaid(raw.responses.find((r) => r.model_id === a.model)!.response_text));
+  }
 });
 test("질문 쪽 제목에는 그 질문이 들어가고 서로 다르다", () => {
   const titles = data.questions.map(askTitle);

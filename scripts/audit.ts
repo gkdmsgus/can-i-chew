@@ -32,6 +32,14 @@ for (const p of pages) {
       if (entity[pid] && !li.includes(`href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(entity[pid])}"`)) no(`글로 보는 선반에 GenRank 항목 링크 없음: ${pid}`);
     }
     if (!/\d+월 \d+일 주 답과 (달라진 것|같은 화분)/.test(t.replace(/<!-- -->/g, ""))) no("지난 측정 주와 견준 줄 없음");
+    // 엇갈린 화분: 문장 둘 옆에 측정 주와 GenRank 질문 링크, 문장에 나온 화분마다의 판정, AI마다 센 줄이 첫 HTML에 있다
+    const clash = (t.match(/<section class="clash" id="clash">([\s\S]*?)<\/section>/)?.[1] ?? "").replace(/<!-- -->/g, "");
+    if (!clash) no("엇갈린 화분 자리 없음");
+    else {
+      if (!/href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[^"]+"/.test(clash) || !/\d+월 \d+일 주/.test(clash)) no("엇갈린 화분 옆에 주나 GenRank 링크 없음");
+      if (clash.includes('<div class="pair">') && (clash.match(/<blockquote>/g)?.length !== 2 || !/이 문장에 나온 화분: [\s\S]*?(해로워요|괜찮아요|몰라요)/.test(clash))) no("엇갈린 문장 둘이나 판정 없음");
+      if ((clash.match(/답 \d+개 중 \d+개/g)?.length ?? 0) < 4) no("AI마다 센 줄 없음");
+    }
   }
   if (pick(/rel="canonical" href="(.*?)"/) !== SITE + p.slice(5, -10)) no("대표 주소가 다름");
   const text = t.slice(t.indexOf('<div id="root">')).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");

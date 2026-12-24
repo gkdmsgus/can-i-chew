@@ -1,7 +1,7 @@
 // GenRank에서 화분 질문의 최근 LAST주 답변을 받아 화면에 쓸 만큼만 남긴다. 키는 환경 변수에서만 읽는다.
 // 받은 원문은 data/에 두고 저장소에는 올리지 않는다. 이미 받은 주는 다시 부르지 않는다.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { idOf, petLine, plant, tidy, type Answer, type Shelf } from "../src/shelf.ts";
+import { clash, idOf, lineOf, petLine, petSaid, plant, tidy, type Answer, type Shelf } from "../src/shelf.ts";
 
 export const QUESTIONS = [
   ["houseplants-easiest-care-ko", "쉬운 화분"],
@@ -52,8 +52,14 @@ for (const [slug, label] of QUESTIONS) {
       const plants: string[] = [], other: string[] = [];
       for (const n of names) { const id = idOf(n); if (id) { if (!plants.includes(id)) plants.push(id); } else { other.push(n); missing.set(n, (missing.get(n) ?? 0) + 1); } }
       for (const e of r.entities) { const id = e.slug && !SKIP.test(e.name) ? idOf(e.name) : undefined; if (id && tidy(plants).includes(id)) { const m = slugs.get(id) ?? new Map(); m.set(e.slug!, (m.get(e.slug!) ?? 0) + 1); slugs.set(id, m); } }
-      return { model: r.model_id, plants: tidy(plants), other, pet: petLine(r.response_text!) };
+      const said = petSaid(r.response_text!);
+      return { model: r.model_id, plants: tidy(plants), other, pet: petLine(r.response_text!), ...(said.length ? { said } : {}) };
     });
+    // 엇갈린 화분을 반려동물 이야기 없이 권한 답에는 그 화분이 나온 문장을 남긴다
+    for (const c of clash(q.weeks[week])) for (const { model } of c.quiet) {
+      const a = q.weeks[week].find((x) => x.model === model)!, line = lineOf(raw.responses.find((r) => r.model_id === model)!.response_text!, c.plant.id);
+      if (line) a.why = { ...a.why, [c.plant.id]: line };
+    }
   }
   if (Object.keys(q.weeks).length) out.questions.push(q);
 }

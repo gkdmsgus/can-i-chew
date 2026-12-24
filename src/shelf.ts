@@ -4,7 +4,9 @@ export type Plant = {
   id: string; name: string; sci: string; verdict: "toxic" | "safe" | "unknown"; match: string;
   refSci: string; ref: string; sign: string; shape: string; alt: string[]; note: string;
 };
-export type Answer = { model: string; plants: string[]; other: string[]; pet: string | null };
+export type Said = { line: string; plants: string[] };
+// said: 반려동물 문장 가운데 표의 화분 이름이 든 것. why: 엇갈린 화분을 반려동물 이야기 없이 권한 답에서 그 화분이 나온 문장
+export type Answer = { model: string; plants: string[]; other: string[]; pet: string | null; said?: Said[]; why?: Record<string, string> };
 export type Question = { slug: string; label: string; text: string; weeks: Record<string, Answer[]> };
 export type Shelf = { weeks: string[]; models: Record<string, string>; questions: Question[]; entity: Record<string, string> }; // entity: 화분 id → GenRank.com 항목 주소 이름
 
@@ -64,14 +66,31 @@ export function unlisted(find: string, more: string[] = []) {
   return key.length < 2 ? [] : [...new Set([...UNLISTED, ...more].map(bare))].filter((n) => !byName.has(n) && (n.includes(key) || key.includes(n)));
 }
 
+const PETWORD = /반려동물|반려묘|반려견|애완동물|고양이|강아지|개나 고양|개·고양/;
+/** 답을 문장으로 나누고 꾸밈(마크다운, 출처 링크, 각주 번호, 이모지)을 지운다 */
+const sentences = (text: string) => text.split(/\n|(?<=[.!?])\s+/).map((raw) =>
+  raw.replace(/\(\[[^\]]*\]\([^)]*\)\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[강조 표시 (?:시작|끝)\]/g, "").replace(/[*#>|_`\\]/g, "").replace(/[\p{Extended_Pictographic}️‍]/gu, "").replace(/\s*\[\d+\]/g, "").replace(/\s+\d{1,2}\s*(?=[.,]?\s*$)/, "")
+    .replace(/\s+/g, " ").trim().replace(/^(?:[-•·]|\d+[.)])\s*/, "").replace(/\s+([.,])$/, "$1"));
+const cut = (line: string, n: number) => (line.length > n ? `${line.slice(0, n - 2)}…` : line);
+
 /** 답에서 반려동물 이야기를 꺼낸 첫 줄. "반려식물"은 세지 않는다. */
 export function petLine(text: string): string | null {
-  for (const raw of text.split(/\n|(?<=[.!?])\s+/)) {
-    const line = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*#>|_`\\]/g, "").replace(/[\p{Extended_Pictographic}️‍]/gu, "").replace(/\s*\[\d+\]/g, "").replace(/\s+\d{1,2}\s*(?=[.,]?\s*$)/, "")
-      .replace(/\s+/g, " ").trim().replace(/^(?:[-•·]|\d+[.)])\s*/, "").replace(/\s+([.,])$/, "$1");
-    if (/반려동물|반려묘|반려견|애완동물|고양이|강아지|개나 고양|개·고양/.test(line)) return line.length > 110 ? `${line.slice(0, 108)}…` : line;
-  }
-  return null;
+  const line = sentences(text).find((s) => PETWORD.test(s));
+  return line ? cut(line, 110) : null;
+}
+
+/** 반려동물 이야기를 꺼낸 문장 가운데 표의 화분 이름이 든 것과 그 화분들. 이름이 들어 있는지만 본다.
+ *  그 문장이 말리는 말인지 권하는 말인지는 판단하지 않는다. */
+export function petSaid(text: string): Said[] {
+  return sentences(text).filter((s) => PETWORD.test(s)).map((s) => ({ line: cut(s, 170), plants: fromText(s).ids })).filter((x) => x.plants.length > 0);
+}
+
+/** 답에서 그 화분 이름이 처음 나온 문장. 이름만 적힌 제목 줄이면 바로 다음 문장을 잇는다 */
+export function lineOf(text: string, id: string): string | null {
+  const all = sentences(text).filter(Boolean);
+  const k = all.findIndex((s) => fromText(s).ids.includes(id));
+  if (k < 0) return null;
+  return cut(all[k].length < 30 && !/[.!?]$/.test(all[k]) && all[k + 1] && !fromText(all[k + 1]).ids.length ? `${all[k].replace(/[:：]$/, "")}: ${all[k + 1]}` : all[k], 130);
 }
 
 /** 한 질문의 한 주: 많이 불린 순서대로 화분과 부른 AI. other는 답에 나왔지만 표에 없어 확인하지 못한 이름 */
@@ -95,6 +114,41 @@ export function shift(q: Question, week: string) {
 /** 화분 하나를 주마다 권한 답 수 (모든 질문) */
 export function weekly(s: Shelf, id: string) {
   return s.weeks.map((week) => { const all = s.questions.flatMap((q) => q.weeks[week] ?? []); return { week, answers: all.length, named: all.filter((a) => a.plants.includes(id)).length }; });
+}
+
+export type Clash = { plant: Plant; spoke: { model: string; line: string; plants: string[] }[]; quiet: { model: string; line: string | null }[] };
+
+/** 한 질문의 한 주 답에서 엇갈린 화분. ASPCA에 해로운 식물로 오른 화분을 어떤 답은 반려동물 문장에 이름을 넣었고(spoke),
+ *  어떤 답은 반려동물 이야기 없이 권했다(quiet). 둘 다 있는 화분만, 말없이 권한 답이 많은 순 */
+export function clash(answers: Answer[]): Clash[] {
+  const ids = [...new Set(answers.flatMap((a) => (a.said ?? []).flatMap((s) => s.plants)))].filter((id) => plant(id).verdict === "toxic");
+  return ids.map((id) => ({
+    plant: plant(id),
+    spoke: answers.flatMap((a) => { const s = (a.said ?? []).find((x) => x.plants.includes(id)); return s ? [{ model: a.model, ...s }] : []; }),
+    quiet: answers.filter((a) => !a.pet && a.plants.includes(id)).map((a) => ({ model: a.model, line: a.why?.[id] ?? null })),
+  })).filter((c) => c.quiet.length > 0).sort((a, b) => b.quiet.length - a.quiet.length || b.spoke.length - a.spoke.length || a.plant.name.localeCompare(b.plant.name, "ko"));
+}
+
+/** 한 질문에서 엇갈린 화분이 있던 주. 새 주부터 */
+export function clashes(q: Question) {
+  return Object.keys(q.weeks).sort().reverse().map((week) => ({ week, list: clash(q.weeks[week]) })).filter((x) => x.list.length > 0);
+}
+
+/** 화분 하나를 두고 가장 최근에 엇갈린 질문과 주 */
+export function clashFor(s: Shelf, id: string) {
+  return s.questions.flatMap((q) => clashes(q).flatMap(({ week, list }) => list.filter((c) => c.plant.id === id).map((c) => ({ q, week, c }))))
+    .sort((a, b) => b.week.localeCompare(a.week) || b.c.quiet.length - a.c.quiet.length)[0] ?? null;
+}
+
+/** AI마다: 답 수, 반려동물 이야기를 꺼낸 답(pet), 그 문장에 표의 화분 이름이 든 답(named). 모든 질문, 모든 주. 이야기를 꺼낸 비율이 높은 순 */
+export function byModel(s: Shelf) {
+  const by = new Map<string, { model: string; answers: number; pet: number; named: number }>();
+  for (const q of s.questions) for (const list of Object.values(q.weeks)) for (const a of list) {
+    const m = by.get(a.model) ?? { model: a.model, answers: 0, pet: 0, named: 0 };
+    m.answers++; if (a.pet) m.pet++; if (a.said?.length) m.named++;
+    by.set(a.model, m);
+  }
+  return [...by.values()].sort((a, b) => b.pet / b.answers - a.pet / a.answers || b.answers - a.answers || a.model.localeCompare(b.model));
 }
 
 /** 쪽마다의 제목. 미리 만든 HTML(scripts/pages.ts)과 화면에서 질문을 바꿀 때가 같은 글을 쓴다 */
