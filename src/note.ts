@@ -9,6 +9,10 @@ const INK: Record<string, string> = { "사도 되는 것": "#2c6a4b", "빼 주�
 
 export const noteText = (n: NoteInfo) => `${kin(n.who)} 키웁니다.\n${rows(n).filter(([, l]) => l.length).map(([h, l]) => `${h}: ${l.join(", ")}`).join("\n")}\n(${source(n)})`;
 
+/** 판정을 본 뒤 남에게 알리는 글. 숫자는 그 질문, 그 주의 답에서 센 것만 쓴다 */
+export const tell = (t: { who: string; text: string; week: string; answers: number; total: number; bad: number; pet: number }) =>
+  `“${t.text}” ${t.week} 주 AI ${t.answers}곳이 많이 권한 화분 ${t.total}개 중 ${t.bad}개가 ${t.who}에게 해로워요. 반려동물 이야기를 꺼낸 AI는 ${t.pet ? `${t.pet}곳입니다` : "없었습니다"}. (출처: GenRank.com, ASPCA)`;
+
 export async function drawNote(n: NoteInfo): Promise<Blob> {
   await Promise.all([document.fonts.load('60px "Bagel Fat One"', noteText(n)), document.fonts.load('600 40px "IBM Plex Sans KR"', noteText(n)), document.fonts.load('400 28px "IBM Plex Sans KR"', `독성 정보 ASPCA · AI 추천 기록 ${n.week}`)]).catch(() => {});
   const c = document.createElement("canvas"); const g = c.getContext("2d")!;

@@ -83,6 +83,24 @@ export function shelfOf(q: Question, week: string) {
   return { answers, picks, warned: answers.filter((a) => a.pet), other: [...new Set(answers.flatMap((a) => a.other))] };
 }
 
+/** 한 질문에서 바로 앞 측정 주와 견줘 새로 불린 화분(up)과 빠진 화분(down). 답이 없는 주는 건너뛰고, 앞 주가 없으면 null */
+export function shift(q: Question, week: string) {
+  const prev = Object.keys(q.weeks).filter((w) => w < week && q.weeks[w].length).sort().at(-1);
+  if (!prev) return null;
+  const at = (w: string) => shelfOf(q, w).picks.map((p) => p.plant);
+  const now = at(week), was = at(prev);
+  return { prev, up: now.filter((p) => !was.some((x) => x.id === p.id)), down: was.filter((p) => !now.some((x) => x.id === p.id)) };
+}
+
+/** 화분 하나를 주마다 권한 답 수 (모든 질문) */
+export function weekly(s: Shelf, id: string) {
+  return s.weeks.map((week) => { const all = s.questions.flatMap((q) => q.weeks[week] ?? []); return { week, answers: all.length, named: all.filter((a) => a.plants.includes(id)).length }; });
+}
+
+/** 쪽마다의 제목. 미리 만든 HTML(scripts/pages.ts)과 화면에서 질문을 바꿀 때가 같은 글을 쓴다 */
+export const HOME_TITLE = "씹어도 되나요: AI가 권한 화분, 고양이에게 괜찮을까";
+export const askTitle = (q: Question) => `“${q.text}” AI가 권한 화분, 고양이에게 괜찮을까 | 씹어도 되나요`;
+
 export const latest = (s: Shelf, q: Question) => s.weeks.filter((w) => q.weeks[w]?.length).at(-1)!;
 
 /** 화분 하나를 AI들이 부른 횟수와, 그 답이 반려동물 이야기를 꺼낸 횟수 (모든 질문, 모든 주) */

@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
 import type { Page } from "../src/App.tsx";
-import { latest, plants, record, shelfOf, type Shelf } from "../src/shelf.ts";
+import { askTitle, HOME_TITLE, latest, plants, record, shelfOf, type Shelf } from "../src/shelf.ts";
 
 const day = (w: string) => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
 
@@ -40,11 +40,11 @@ function write(path: string, page: Page, title: string, description: string, ima
   urls.push(url);
 }
 
-write("", { kind: "home" }, "씹어도 되나요: AI가 권한 화분, 고양이에게 괜찮을까", `반려동물과 사는 집에서 꽃집 가기 전에 봅니다. AI에게 화분을 물으면 고양이에게 해로운 화분이 섞여 나옵니다. ${day(data.weeks.at(-1)!)} 주 답을 ASPCA 독성 목록과 맞춰 보고, 괜찮은 화분으로 바꿔 꽃집 쪽지를 만듭니다. 출처: GenRank.com`, "home");
+write("", { kind: "home" }, HOME_TITLE, `반려동물과 사는 집에서 꽃집 가기 전에 봅니다. AI에게 화분을 물으면 고양이에게 해로운 화분이 섞여 나옵니다. ${day(data.weeks.at(-1)!)} 주 답을 ASPCA 독성 목록과 맞춰 보고, 괜찮은 화분으로 바꿔 꽃집 쪽지를 만듭니다. 출처: GenRank.com`, "home");
 for (const q of data.questions) {
   const { picks, answers, warned } = shelfOf(q, latest(data, q));
   const bad = picks.filter((p) => p.plant.verdict === "toxic");
-  write(`q/${q.slug}/`, { kind: "q", id: q.slug }, `“${q.text}” AI가 권한 화분, 고양이에게 괜찮을까 | 씹어도 되나요`,
+  write(`q/${q.slug}/`, { kind: "q", id: q.slug }, askTitle(q),
     `${day(latest(data, q))} 주 AI ${answers.length}곳이 권한 화분 ${picks.length}가지 중 ${bad.length}가지가 고양이와 강아지에게 해롭습니다. 반려동물 이야기를 꺼낸 AI는 ${warned.length}곳입니다. 출처: GenRank.com, ASPCA`, q.slug);
 }
 const SAY = { toxic: "해롭습니다", safe: "독성 없는 식물로 올라 있습니다", unknown: "확인하지 못했습니다" };

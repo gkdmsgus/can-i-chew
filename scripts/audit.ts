@@ -21,6 +21,18 @@ for (const p of pages) {
   if (id && og !== `${SITE}og/p/${id}.png`) no(`화분 쪽 공유 그림이 그 화분 것이 아님 ${og}`);
   // GenRank.com에 항목 쪽이 있는 화분은 그 쪽으로 가는 링크가 첫 HTML에 있다
   if (id && entity[id] && !t.includes(`href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(entity[id])}"`)) no("GenRank 항목 링크 없음");
+  // 첫 화면과 질문 쪽: 고양이를 올려보내기 전의 첫 HTML에도 화분마다의 판정과 GenRank.com 항목 링크가 글로 있다
+  if (!id) {
+    const plain = t.match(/<details class="plain">([\s\S]*?)<\/details>/)?.[1] ?? "";
+    const rows = [...plain.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+    if (rows.length < 4) no(`글로 보는 선반이 ${rows.length}줄뿐`);
+    for (const li of rows) {
+      const pid = li.match(/href="\/can-i-chew\/p\/([^/]+)\/"/)?.[1] ?? "";
+      if (!/해로워요|괜찮아요|몰라요/.test(li)) no(`글로 보는 선반에 판정 없음: ${pid}`);
+      if (entity[pid] && !li.includes(`href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(entity[pid])}"`)) no(`글로 보는 선반에 GenRank 항목 링크 없음: ${pid}`);
+    }
+    if (!/\d+월 \d+일 주 답과 (달라진 것|같은 화분)/.test(t.replace(/<!-- -->/g, ""))) no("지난 측정 주와 견준 줄 없음");
+  }
   if (pick(/rel="canonical" href="(.*?)"/) !== SITE + p.slice(5, -10)) no("대표 주소가 다름");
   const text = t.slice(t.indexOf('<div id="root">')).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   if (text.length < 300) no(`첫 HTML의 글이 ${text.length}자뿐`);

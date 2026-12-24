@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import shelfJson from "./data/shelf.json" with { type: "json" };
 import { ics, late, upcoming } from "./calendar";
 import { Animal, PlantArt } from "./Draw";
-import { drawNote, noteText } from "./note";
-import { askAgain, fromText, josa, latest, newSince, origin, PET, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, shared, unlisted, unmatched, type Pet, type Plant, type Question, type Shelf } from "./shelf";
+import { drawNote, noteText, tell } from "./note";
+import { askAgain, askTitle, fromText, HOME_TITLE, josa, latest, newSince, origin, PET, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, weekly, shared, unlisted, unmatched, type Pet, type Plant, type Question, type Shelf } from "./shelf";
 
 const data = shelfJson as Shelf;
 const BASE = import.meta.env.BASE_URL;
@@ -51,8 +51,8 @@ function Home({ pet, pick, first }: { pet: Pet; pick: (p: Pet) => void; first?: 
   const [mode, setMode] = useState<"q" | "write" | "got">("q");
   const [text, setText] = useState("");
   const [got, setGot] = useState<Got | null>(null);
-  const choose = (s: string) => { setMode("q"); setSlug(s); history.pushState(null, "", `${BASE}q/${s}/`); };
-  useEffect(() => { const back = () => { setMode("q"); setSlug(location.pathname.match(/\/q\/([^/]+)/)?.[1] ?? data.questions[0].slug); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
+  const choose = (s: string) => { setMode("q"); setSlug(s); history.pushState(null, "", `${BASE}q/${s}/`); document.title = askTitle(data.questions.find((x) => x.slug === s)!); }; // 주소와 함께 제목도 그 질문 쪽의 것으로
+  useEffect(() => { const back = () => { const at = data.questions.find((x) => x.slug === location.pathname.match(/\/q\/([^/]+)/)?.[1]); setMode("q"); setSlug((at ?? data.questions[0]).slug); document.title = at ? askTitle(at) : HOME_TITLE; }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
   return (
     <main>
       <Back />
@@ -120,7 +120,7 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
   }, [going, seen, now.length]);
 
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (seen >= start.length && !going) end.current?.scrollIntoView({ block: "nearest" }); }, [seen, going]);
+  useEffect(() => { if (seen >= start.length && !going) (end.current?.querySelector(".found, .note-wrap") ?? end.current)?.scrollIntoView({ block: "nearest" }); }, [seen, going]);
 
   const done = seen >= now.length;
   const at = Math.max(0, Math.min(seen, now.length) - 1);
@@ -135,6 +135,8 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
   const rows = Array.from({ length: Math.ceil(now.length / ROW) }, (_, i) => now.slice(i * ROW, i * ROW + ROW));
   const who = models(picks.find((p) => p.plant.verdict === "toxic")?.models ?? []);
   const moved = now.filter((id) => origin(data, here, id) === "else"), never = now.filter((id) => origin(data, here, id) === "none");
+  const first = { bad: start.filter((id) => plant(id).verdict === "toxic").length }; // 바꾸기 전, AI가 많이 권한 순서로 올린 선반
+  const moves = q ? shift(q, week) : null;
   const miss = other.length > 0 && <Miss names={other} twin={got?.ask ?? []} week={q ? day(week) : ""} />;
 
   return (
@@ -162,9 +164,10 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
       </div>
       <div className="floor" ref={end}>
         {!q && (miss || <p className="src">표에 없는 이름은 찾지 못합니다. 선반에 없다고 괜찮다는 뜻이 아닙니다.</p>)}
-        {seen === 0 && !going && <><button className="big" onClick={() => setGoing(true)}>{PET[pet].who} 올려보내기</button><button className="write" onClick={write}>{q ? "AI에게 따로 받은 답 붙여 넣기" : "다른 답 넣기"}</button></>}
+        {now.length === 0 && <p role="status">이 주 답에서는 표에 있는 화분을 찾지 못했습니다. 다른 질문을 골라 보세요.</p>}
+        {now.length > 0 && seen === 0 && !going && <><button className="big" onClick={() => setGoing(true)}>{PET[pet].who} 올려보내기</button><button className="write" onClick={write}>{q ? "AI에게 따로 받은 답 붙여 넣기" : "다른 답 넣기"}</button></>}
         {going && <p className="say" aria-live="polite">{seen === 0 ? "올라가는 중" : `${plant(now[at]).name}: ${VERDICT[plant(now[at]).verdict]}`}</p>}
-        {done && !going && (bad.length > 0 || (huh.length > 0 && !keep)) && (
+        {now.length > 0 && done && !going && (bad.length > 0 || (huh.length > 0 && !keep)) && (
           <div className="found" aria-live="polite">
             <p className="say">{bad.length > 0 ? <>{now.length}개 중 <em>{bad.length}개</em>가 {PET[pet].who}에게 해로워요.</> : `${now.length}개 중 ${huh.length}개는 해로운지 모릅니다.`}</p>
             {bad.length > 0 && huh.length > 0 && <p>{names(huh)}{josa(plant(huh.at(-1)!).name, "은는").slice(-1)} ASPCA 목록에서 찾지 못해 해로운지 모릅니다.</p>}
@@ -172,18 +175,47 @@ function Scene({ q, got, pet, write }: { q: Question | null; got?: Got; pet: Pet
             {q && bad.length > 0 && <p>{who && <>{josa(who, "이가")} {josa(plant(picks.find((x) => x.plant.verdict === "toxic")!.plant.id).name, "을를")} 권했습니다. </>}{warned.length ? `반려동물 이야기를 꺼낸 AI는 ${answers.length}곳 중 ${warned.length}곳입니다.` : `${answers.length}곳 가운데 반려동물 이야기를 꺼낸 AI는 한 곳도 없습니다.`} <a href={asked(q)}>{day(week)} 주 답 보기</a></p>}
             <button className="big" onClick={swapAll}>괜찮은 화분으로 바꾸기</button>
             {bad.length === 0 && <button className="write" onClick={() => setKeep(true)}>그대로 쪽지 만들기</button>}
+            {q && first.bad > 0 && <Tell text={tell({ who: PET[pet].who, text: q.text, week: day(week), answers: answers.length, total: start.length, bad: first.bad, pet: warned.length })} path={`q/${q.slug}/`} />}
           </div>
         )}
-        {done && !going && bad.length === 0 && (huh.length === 0 || keep) && <Note label={q?.label ?? ""} week={q ? day(week) : ""} link={q ? asked(q) : ""} extra={other} pet={pet} buy={now.filter((id) => plant(id).verdict === "safe")} avoid={picks.filter((p) => p.plant.verdict === "toxic").map((p) => p.plant.id)} ask={[...huh, ...picks.filter((p) => p.plant.verdict === "unknown").map((p) => p.plant.id)].filter((x, i, a) => a.indexOf(x) === i)} reset={() => { setNow(start); setSeen(0); setKeep(false); }} />}
+        {now.length > 0 && done && !going && bad.length === 0 && (huh.length === 0 || keep) && <Note label={q?.label ?? ""} week={q ? day(week) : ""} link={q ? asked(q) : ""} extra={other} pet={pet} buy={now.filter((id) => plant(id).verdict === "safe")} avoid={picks.filter((p) => p.plant.verdict === "toxic").map((p) => p.plant.id)} ask={[...huh, ...picks.filter((p) => p.plant.verdict === "unknown").map((p) => p.plant.id)].filter((x, i, a) => a.indexOf(x) === i)} reset={() => { setNow(start); setSeen(0); setKeep(false); }} />}
         {!q && done && !going && <button className="write" onClick={write}>다른 답 넣기</button>}
         {q && miss}
         {moved.length > 0 && <p className="rest">바꿔 넣은 화분 가운데 {names(moved)}{josa(plant(moved.at(-1)!).name, "은는").slice(-1)} {q ? `이 질문의 ${day(week)} 주 답이 아니라 GenRank.com이 잰 다른 답` : "붙여 넣은 답이 아니라 GenRank.com이 잰 답"}에서 불린 화분입니다.</p>}
         {never.length > 0 && <p className="rest">바꿔 넣은 화분 가운데 {names(never)}{josa(plant(never.at(-1)!).name, "은는").slice(-1)} GenRank.com이 잰 답에는 나오지 않은 화분입니다.</p>}
         {rest.length > 0 && <p className="rest links">선반에 못 올린 화분: {rest.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a href={`${BASE}p/${p.id}/`} className={p.verdict}>{p.name}</a></span>)}</p>}
+        {q && moves && <p className="rest links">{moves.up.length + moves.down.length === 0 ? `${day(moves.prev)} 주 답과 같은 화분입니다.` : <>{day(moves.prev)} 주 답과 달라진 것: {moves.up.length > 0 && <span>새로 불린 화분 <Names list={moves.up} /></span>}{moves.up.length > 0 && moves.down.length > 0 && " · "}{moves.down.length > 0 && <span>빠진 화분 <Names list={moves.down} /></span>}</>}</p>}
+        {q && picks.length > 0 && <Plain q={q} week={week} picks={picks} answers={answers.length} />}
       </div>
       {open && <Card p={plant(open)} q={q} week={week} pet={pet} close={() => setOpen(null)} swap={plant(open).verdict === "safe" ? undefined : () => swap(open)} />}
     </section>
   );
+}
+
+const Names = ({ list }: { list: Plant[] }) => <>{list.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a href={`${BASE}p/${p.id}/`} className={p.verdict}>{p.name}</a></span>)}</>;
+
+// 고양이를 올려보내지 않아도, 화면 낭독기나 자바스크립트가 꺼진 브라우저에서도 읽는 선반. 줄마다 GenRank.com의 그 화분 쪽으로 간다
+function Plain({ q, week, picks, answers }: { q: Question; week: string; picks: { plant: Plant; models: string[] }[]; answers: number }) {
+  return (
+    <details className="plain">
+      <summary>선반을 글로 보기</summary>
+      <p>{day(week)} 주 “{q.text}” 답 {answers}개에 나온 화분 {picks.length}가지와 ASPCA 판정입니다. <a href={asked(q)}>GenRank.com에서 답 보기</a></p>
+      <ul>{picks.map(({ plant: p, models: by }) => <li key={p.id}><span><a href={`${BASE}p/${p.id}/`}>{p.name}</a> <small>AI {by.length}곳</small></span><b className={p.verdict}>{VERDICT[p.verdict]}</b>{entity(p.id) ? <a href={entity(p.id)} aria-label={`GenRank.com에서 ${p.name} 보기`}>GenRank.com</a> : <span />}</li>)}</ul>
+    </details>
+  );
+}
+
+// 판정을 본 자리에서 남에게 알린다. 휴대폰은 공유 창, 그 밖에는 글과 주소를 복사한다
+function Tell({ text, path }: { text: string; path: string }) {
+  const [msg, setMsg] = useState("");
+  const go = async () => {
+    const url = location.origin + BASE + path;
+    try {
+      if (matchMedia("(pointer: coarse)").matches && navigator.share) { await navigator.share({ text, url }); return; }
+      await navigator.clipboard.writeText(`${text}\n${url}`); setMsg("알릴 글과 주소를 복사했어요");
+    } catch (e) { if ((e as Error).name !== "AbortError") setMsg("복사가 막혔어요. 주소창의 주소를 보내 주세요"); }
+  };
+  return <button className="write" onClick={go}>{msg || "이 결과 알리기"}</button>;
 }
 
 const KO: [RegExp, string][] = [[/claude/, "Claude"], [/gemini/, "Gemini"], [/gpt/, "GPT"], [/google-ai-overview/, "구글 AI 개요"], [/google-ai-mode/, "구글 AI 모드"], [/naver-ai-mode/, "네이버 AI 탭"], [/naver-ai-overview/, "네이버 AI 브리핑"], [/copilot/, "코파일럿"]];
@@ -233,12 +265,13 @@ function Note({ label, week, link, extra, pet, buy, avoid, ask, reset }: { label
   const info = { who: PET[pet].who, buy: buy.map((x) => plant(x).name), avoid: avoid.map((x) => plant(x).name), ask: [...ask.map((x) => plant(x).name), ...extra], week, label };
   const image = async () => {
     try {
+      setMsg("쪽지를 그리는 중입니다");
       const blob = await drawNote(info);
       const file = new File([blob], "flower-shop-note.png", { type: "image/png" });
-      if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) { setMsg(""); await navigator.share({ files: [file] }); return; }
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       setMsg("쪽지를 저장했습니다.");
-    } catch (e) { if ((e as Error).name !== "AbortError") setMsg("그림을 만들지 못했습니다. 글로 복사해 주세요."); }
+    } catch (e) { setMsg((e as Error).name === "AbortError" ? "" : "그림을 만들지 못했습니다. 글로 복사해 주세요."); }
   };
   return (
     <div className="note-wrap">
@@ -413,6 +446,7 @@ function PlantPage({ p, pet, pick }: { p: Plant; pet: Pet; pick: (p: Pet) => voi
         <h2>AI는 이 화분을 얼마나 권했나</h2>
         {r.named ? <p>{day(data.weeks[0])} 주부터 {day(data.weeks.at(-1)!)} 주까지, 화분을 묻는 질문 {data.questions.length}개의 답 {r.answers}개 가운데 <b>{r.named}개</b>가 {josa(p.name, "을를")} 불렀습니다. 그중 반려동물 이야기를 한 번이라도 꺼낸 답은 <b>{r.warned}개</b>입니다.</p> : <p>{`최근 ${SPAN} 답에서는 나오지 않았습니다.`}</p>}
         <ul className="where">{where.map(({ q, n, all }) => <li key={q.slug}><a href={asked(q)}>“{q.text}”</a> 답 {all}개 중 {n}개</li>)}</ul>
+        {r.named > 0 && <><h3>주마다 권한 답</h3><ul className="bars">{weekly(data, p.id).map((w) => <li key={w.week}><span>{day(w.week)} 주</span><span className="bar" aria-hidden="true"><i style={{ width: `${w.answers ? (w.named / w.answers) * 100 : 0}%` }} /></span><span>답 {w.answers}개 중 {w.named}개</span></li>)}</ul></>}
         {entity(p.id) && <p className="src links"><a href={entity(p.id)}>GenRank.com에서 {p.name} 보기</a></p>}
         {lines.length > 0 && <><h3>AI가 이렇게 말한 적이 있습니다</h3><ul className="quotes">{lines.map(({ q, w, a }, i) => <li key={i}><q>{a.pet}</q> {short(a.model)}, {day(w)} 주, <a href={asked(q)}>“{q.text}” 답 보기</a></li>)}</ul></>}
       </section>

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { askAgain, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, swaps, talk, thisWeek, tidy, shared, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
-import { noteText } from "../src/note.ts";
+import { askAgain, fromText, idOf, josa, latest, newSince, origin, petLine, plant, plants, record, shelfOf, shift, swaps, talk, thisWeek, tidy, weekly, askTitle, shared, unlisted, unmatched, UNLISTED, type Question, type Shelf } from "../src/shelf.ts";
+import { noteText, tell } from "../src/note.ts";
 import { ics, late, nextLook, upcoming } from "../src/calendar.ts";
 
 const data = JSON.parse(readFileSync("src/data/shelf.json", "utf8")) as Shelf;
@@ -185,4 +185,33 @@ test("선반에 오르는 화분마다 GenRank.com 항목 주소 이름이 있�
   const named = new Set(data.questions.flatMap((q) => Object.values(q.weeks).flat().flatMap((a) => a.plants)));
   for (const id of named) assert.ok(data.entity[id], `${id}: 항목 주소 이름이 없다`);
   for (const [id, slug] of Object.entries(data.entity)) { assert.ok(plants.some((p) => p.id === id), `${id}: 표에 없는 화분`); assert.ok(record(data, id).named > 0, `${id}: 답에 나오지 않은 화분에 링크`); assert.ok(slug.trim() && !slug.includes("/"), `${id}: 주소 이름이 이상하다`); }
+});
+test("지난 측정 주와 견줘 새로 불린 화분과 빠진 화분을 가린다", () => {
+  const a = (plants: string[]) => ({ model: "m", plants, other: [], pet: null });
+  const q: Question = { slug: "s", label: "l", text: "t", weeks: { "2026-12-06": [a(["pothos"])], "2026-12-13": [], "2026-12-20": [a(["pothos", "areca"]), a(["hoya"])] } };
+  const s = shift(q, "2026-12-20")!;
+  assert.equal(s.prev, "2026-12-06", "답이 없는 주는 건너뛴다");
+  assert.deepEqual(s.up.map((p) => p.id).sort(), ["areca", "hoya"]);
+  assert.deepEqual(s.down, []);
+  assert.deepEqual(shift({ ...q, weeks: { "2026-12-13": [a(["pothos", "zz"])], "2026-12-20": [a(["pothos"])] } }, "2026-12-20")!.down.map((p) => p.id), ["zz"]);
+  assert.equal(shift(q, "2026-12-06"), null, "앞 주가 없으면 견주지 않는다");
+  for (const x of data.questions) { const now = shelfOf(x, latest(data, x)).picks.length, d = shift(x, latest(data, x))!; assert.equal(shelfOf(x, d.prev).picks.length + d.up.length - d.down.length, now, x.slug); }
+});
+test("화분을 주마다 권한 답 수의 합은 전체 기록과 같다", () => {
+  for (const id of ["snake-plant", "areca", "sago"]) {
+    const w = weekly(data, id), r = record(data, id);
+    assert.deepEqual(w.map((x) => x.week), data.weeks);
+    assert.equal(w.reduce((n, x) => n + x.named, 0), r.named, id);
+    assert.equal(w.reduce((n, x) => n + x.answers, 0), r.answers, id);
+  }
+});
+test("알리는 글에는 질문, 측정 주, 센 숫자, 출처가 있다", () => {
+  const t = tell({ who: "고양이", text: "키우기 가장 쉬운 실내 식물은?", week: "12월 20일", answers: 6, total: 8, bad: 7, pet: 0 });
+  assert.equal(t, "“키우기 가장 쉬운 실내 식물은?” 12월 20일 주 AI 6곳이 많이 권한 화분 8개 중 7개가 고양이에게 해로워요. 반려동물 이야기를 꺼낸 AI는 없었습니다. (출처: GenRank.com, ASPCA)");
+  assert.match(tell({ who: "강아지", text: "t", week: "12월 20일", answers: 6, total: 8, bad: 2, pet: 4 }), /강아지에게 해로워요\. 반려동물 이야기를 꺼낸 AI는 4곳입니다\./);
+});
+test("질문 쪽 제목에는 그 질문이 들어가고 서로 다르다", () => {
+  const titles = data.questions.map(askTitle);
+  assert.equal(new Set(titles).size, data.questions.length);
+  for (const [i, q] of data.questions.entries()) assert.ok(titles[i].includes(q.text));
 });
